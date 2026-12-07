@@ -1,0 +1,13 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: fintrack
+      POSTGRES_USER: fintrack
+      POSTGRES_PASSWORD: fintrack_local
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - fintrack_data:/var/lib/postgresql/data
+volumes:
+  fintrack_data:
