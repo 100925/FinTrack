@@ -1,0 +1,51 @@
+from calendar import monthrange
+from datetime import date
+from decimal import Decimal, InvalidOperation
+import re
+
+
+def cents(value):
+    try:
+        number = Decimal(str(value))
+        if (
+            not number.is_finite()
+            or not 0 < number <= 999999999
+            or number != number.quantize(Decimal(".01"))
+        ):
+            raise ValueError
+    except (ValueError, InvalidOperation):
+        raise ValueError(
+            "Enter a positive amount with up to two decimal places."
+        ) from None
+    return int(number * 100)
+
+
+def next_month(day, anchor):
+    year, month = day.year + (day.month == 12), day.month % 12 + 1
+    return date(year, month, min(anchor, monthrange(year, month)[1]))
+
+
+def receipt_total(text):
+    candidates = []
+    for line in text.splitlines():
+        if re.search(
+            r"\b(grand total|amount paid|total due|total|net payable)\b", line, re.I
+        ) and not re.search(r"sub[ -]?total|total (tax|items|qty|savings)", line, re.I):
+            values = re.findall(r"(?<!\w)\d[\d,]*(?:\.\d{2})?(?!\w)", line)
+            if values:
+                candidates.append(values[-1].replace(",", ""))
+    return candidates[-1] if candidates else ""
+
+
+def summary(entries):
+    income = expense = 0
+    categories = {}
+    for item in entries:
+        if item.kind == "income":
+            income += item.amount
+        else:
+            expense += item.amount
+            categories[item.category] = categories.get(item.category, 0) + item.amount
+    return dict(
+        income=income, expense=expense, balance=income - expense, categories=categories
+    )
