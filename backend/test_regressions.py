@@ -138,6 +138,9 @@ class DomainRegressionTests(unittest.TestCase):
 
 class ApiRegressionTests(unittest.TestCase):
 
+    def test_maximum_month_overflow_rejected(self):
+        self.assertEqual(self.client.get("/api/dashboard?month=9999-12").status_code, 400)
+
     def test_nonpadded_month_rejected(self):
         self.assertEqual(self.client.get("/api/dashboard?month=2025-1").status_code, 400)
 
