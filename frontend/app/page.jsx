@@ -905,6 +905,7 @@ export default function Home() {
         {tab === "Reports" && (
           <>
             <Card title="Cash flow">
+              <p className="sub">Largest expense · {money(data.entries.reduce((max, x) => x.kind === "expense" ? Math.max(max, x.amount) : max, 0))}</p>
               <p className="sub">Expense transactions · {data.entries.filter(x => x.kind === "expense").length}</p>
               <p>Net as a share of income · {data.income ? (100 * data.balance / data.income).toFixed(1) + "%" : "No income recorded"}</p>
             </Card>
