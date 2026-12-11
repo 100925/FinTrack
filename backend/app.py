@@ -467,7 +467,9 @@ def insights():
     try:
         with http.urlopen(req, timeout=25) as response:
             parts = json.load(response)["candidates"][0]["content"]["parts"]
-        result = "\n".join(p["text"] for p in parts if p.get("text"))
+        result = "\n".join(p["text"].strip() for p in parts
+                           if isinstance(p, dict) and isinstance(p.get("text"), str)
+                           and p["text"].strip())
         if not result:
             raise ValueError
     except (OSError, KeyError, ValueError, IndexError, TypeError, AttributeError):
