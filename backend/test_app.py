@@ -366,6 +366,20 @@ class FinanceTests(unittest.TestCase):
         self.assertEqual(self.dash()["entries"], [])
         self.assertEqual(self.client.get("/api/dashboard?month=" + day[:7]).json["income"], 435)
 
+    def test_invalid_edit_rolls_back_all_fields(self):
+        key = self.entry()
+        body = dict(kind="income", day=self.day, label="Changed", category="Work", amount=0)
+        r = self.client.put(f"/api/entries/{key}", headers=HEADERS, json=body)
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(self.dash()["entries"][0]["label"], "Lunch")
+        self.assertEqual(self.dash()["expense"], 12500)
+
+    def test_deletion_updates_totals(self):
+        key = self.entry()
+        self.client.delete(f"/api/entries/{key}", headers=HEADERS)
+        self.assertEqual(self.dash()["categories"], {})
+        self.assertEqual(self.dash()["balance"], 0)
+
     def test_required_header(self):
         key = self.entry()
         self.assertEqual(self.client.delete(f"/api/entries/{key}").status_code,403)
