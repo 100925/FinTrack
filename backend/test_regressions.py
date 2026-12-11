@@ -138,6 +138,9 @@ class DomainRegressionTests(unittest.TestCase):
 
 class ApiRegressionTests(unittest.TestCase):
 
+    def test_invalid_calendar_month_rejected(self):
+        self.assertEqual(self.client.get("/api/dashboard?month=2025-13").status_code, 400)
+
     def test_rule_rejects_boolean_json(self):
         self.assertEqual(self.post("rules", True).status_code, 400)
 
