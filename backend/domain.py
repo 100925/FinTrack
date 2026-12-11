@@ -30,6 +30,7 @@ def next_month(day, anchor):
 
 def receipt_total(text):
     candidates = []
+    preferred = []
     for line in text.splitlines():
         if re.search(
             r"\b(grand total|amount paid|total due|total|net payable|amount payable|net amount|bill amount)\b", line, re.I
@@ -37,6 +38,10 @@ def receipt_total(text):
             values = re.findall(r"(?<!\w)\d[\d,]*(?:\.\d{1,2})?(?![\w.])", line)
             if values:
                 candidates.append(values[-1].replace(",", ""))
+                if re.search(r"\b(grand total|amount paid|total due|net payable|amount payable)\b", line, re.I):
+                    preferred.append(candidates[-1])
+    if preferred:
+        return preferred[-1]
     return candidates[-1] if candidates else ""
 
 
