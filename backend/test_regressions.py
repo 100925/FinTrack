@@ -138,6 +138,10 @@ class DomainRegressionTests(unittest.TestCase):
 
 class ApiRegressionTests(unittest.TestCase):
 
+    def test_invalid_receipt_image_rejected(self):
+        r = self.client.post("/api/receipt", data={"file": (io.BytesIO(b"not an image"), "bad.png")}, headers=HEADERS)
+        self.assertEqual(r.status_code, 422)
+
     def test_empty_receipt_file_rejected(self):
         r = self.client.post("/api/receipt", data={"file": (io.BytesIO(b""), "empty.pdf")}, headers=HEADERS)
         self.assertEqual(r.status_code, 400)
