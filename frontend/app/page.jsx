@@ -324,6 +324,8 @@ export default function Home() {
                 {cats.length ? (
                   <div className="chart">
                     <Doughnut
+                      role="img"
+                      aria-label={cats.map((c) => c + ": " + money(data.categories[c])).join(", ")}
                       options={{
                         responsive: true,
                         maintainAspectRatio: false,
