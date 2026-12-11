@@ -138,6 +138,9 @@ class DomainRegressionTests(unittest.TestCase):
 
 class ApiRegressionTests(unittest.TestCase):
 
+    def test_entry_category_length_limit(self):
+        self.assertEqual(self.entry(category="a" * 51).status_code, 400)
+
     def test_entry_description_length_limit(self):
         self.assertEqual(self.entry(label="a" * 101).status_code, 400)
 
