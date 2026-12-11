@@ -454,6 +454,8 @@ def receipt():
                 capture_output=True,
                 timeout=15,
             )
+            if result.returncode != 0:
+                abort(422, "OCR could not read this image.")
             text = result.stdout.decode("utf-8", errors="replace")
         except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
             abort(
