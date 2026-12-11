@@ -18,6 +18,10 @@ HEADERS = {"X-FinTrack": "1"}
 
 class DomainRegressionTests(unittest.TestCase):
 
+    def test_amount_above_limit_rejected(self):
+        with self.assertRaises(ValueError):
+            cents("999999999.01")
+
     def test_largest_supported_amount(self):
         self.assertEqual(cents("999999999"), 99999999900)
     def test_smallest_valid_amount(self):
