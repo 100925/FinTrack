@@ -781,6 +781,7 @@ export default function Home() {
                   {b.alert}
                   <button
                     className="quiet"
+                    title={"Remove budget " + b.category}
                     onClick={() => remove("budgets/" + b.id, b.category)}
                   >
                     Remove
@@ -848,6 +849,7 @@ export default function Home() {
                     <button
                       type="button"
                       className="quiet"
+                      title={"Remove goal " + x.label}
                       onClick={() => remove("goals/" + x.id, x.label)}
                     >
                       Remove goal
