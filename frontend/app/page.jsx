@@ -690,6 +690,7 @@ export default function Home() {
               )}
               <p role="status" className="my-3">
                 Income {money(visibleRows.reduce((n, x) => x.kind === "income" ? n + x.amount : n, 0))} ·{" "}
+                Expense {money(visibleRows.reduce((n, x) => x.kind === "expense" ? n + x.amount : n, 0))} ·{" "}
                 {visibleRows.length} of {data.entries.length} transactions · Net{" "}
                 {money(
                   visibleRows.reduce(
