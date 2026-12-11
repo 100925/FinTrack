@@ -18,6 +18,9 @@ HEADERS = {"X-FinTrack": "1"}
 
 class DomainRegressionTests(unittest.TestCase):
 
+    def test_format_zero_paise(self):
+        self.assertEqual(format_paise(0), "0.00")
+
     def test_parse_rejects_nonstring(self):
         with self.assertRaises(ValueError):
             parse_day(None)
