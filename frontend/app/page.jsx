@@ -703,6 +703,7 @@ export default function Home() {
                 aria-label="Transaction results"
               >
                 <table>
+                  <caption className="sr-only">Transactions for {month}</caption>
                   <thead>
                     <tr>
                       {[
