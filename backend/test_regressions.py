@@ -138,6 +138,10 @@ class DomainRegressionTests(unittest.TestCase):
 
 class ApiRegressionTests(unittest.TestCase):
 
+    def test_api_errors_disable_mime_sniffing(self):
+        r = self.client.get("/api/report/unknown")
+        self.assertEqual(r.headers["X-Content-Type-Options"], "nosniff")
+
     def test_private_dashboard_no_store(self):
         r = self.client.get("/api/dashboard")
         self.assertEqual(r.headers["Cache-Control"], "no-store")
