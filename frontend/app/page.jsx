@@ -252,7 +252,7 @@ export default function Home() {
       </main>
     );
   const query = "?month=" + month,
-    cats = Object.keys(data.categories);
+    cats = Object.keys(data.categories).sort((a, b) => data.categories[b] - data.categories[a] || a.localeCompare(b));
   const visibleEntries = data.entries.filter((x) => {
     const term = search.trim().toLowerCase();
     return (!kindFilter || x.kind === kindFilter) && (!filter || x.category === filter) &&
