@@ -909,6 +909,9 @@ export default function Home() {
         )}
         {tab === "Reports" && (
           <>
+            <Card title="Budget review">
+              <p>Over budget · {money(data.budgets.reduce((n, b) => n + Math.max(b.spent - b.amount, 0), 0))}</p>
+            </Card>
             <Card title="Cash flow">
               <p className="sub">Average income · {money(data.income / Math.max(1, data.entries.filter(x => x.kind === "income").length))}</p>
               <p className="sub">Largest income · {money(data.entries.reduce((max, x) => x.kind === "income" ? Math.max(max, x.amount) : max, 0))}</p>
