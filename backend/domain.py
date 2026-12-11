@@ -6,7 +6,10 @@ import re
 
 def cents(value):
     try:
-        number = Decimal(str(value))
+        raw = str(value).strip()
+        if len(raw) > 32 or not re.fullmatch(r"(?:[0-9]+(?:[.][0-9]{0,2})?|[.][0-9]{1,2})", raw):
+            raise ValueError
+        number = Decimal(raw)
         if (
             not number.is_finite()
             or not 0 < number <= 999999999
@@ -29,9 +32,9 @@ def receipt_total(text):
     candidates = []
     for line in text.splitlines():
         if re.search(
-            r"\b(grand total|amount paid|total due|total|net payable)\b", line, re.I
-        ) and not re.search(r"sub[ -]?total|total (tax|items|qty|savings)", line, re.I):
-            values = re.findall(r"(?<!\w)\d[\d,]*(?:\.\d{2})?(?!\w)", line)
+            r"\b(grand total|amount paid|total due|total|net payable|amount payable|net amount|bill amount)\b", line, re.I
+        ) and not re.search(r"sub[ -]?total|total (tax|items|qty|savings|gst|discount|quantity)", line, re.I):
+            values = re.findall(r"(?<!\w)\d[\d,]*(?:\.\d{1,2})?(?![\w.])", line)
             if values:
                 candidates.append(values[-1].replace(",", ""))
     return candidates[-1] if candidates else ""

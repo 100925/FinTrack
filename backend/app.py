@@ -7,7 +7,6 @@ import subprocess
 import time
 from datetime import date, timedelta
 from urllib import request as http
-from urllib.error import URLError
 
 from dotenv import load_dotenv
 from flask import Flask, abort, g, jsonify, request, send_file, session
@@ -51,11 +50,15 @@ def init_db():
 @app.before_request
 def prepare():
     g.db = db()
+    if request.is_json and not isinstance(request.get_json(), dict):
+        abort(400, "Send a JSON object.")
     if (
         request.method not in ("GET", "HEAD", "OPTIONS")
         and request.headers.get("X-FinTrack") != "1"
     ):
         abort(403, "Missing application header.")
+    if session.get("uid") and not g.db.get(User, session["uid"]):
+        session.clear()
     if request.path not in (
         "/api/register",
         "/api/login",
@@ -64,10 +67,22 @@ def prepare():
         abort(401, "Please sign in.")
 
 
+@app.after_request
+def private(response):
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    return response
+
+
 @app.teardown_request
 def close(error):
     if "db" in g:
         g.db.close()
+
+
+@app.errorhandler(413)
+def too_large(error):
+    return jsonify(error="Choose a smaller file. The upload limit is 4 MiB including form data."), 413
 
 
 @app.errorhandler(HTTPException)
@@ -92,15 +107,37 @@ def field(name, limit):
     value = request.json.get(name)
     if not isinstance(value, str) or not 0 < len(value.strip()) <= limit:
         abort(400, f"Enter a valid {name} (up to {limit} characters).")
+    if not value.strip().isprintable():
+        abort(400, f"Remove control characters from {name}.")
     return value.strip()
+
+
+def category_name():
+    value = field("category", 50).title()
+    if len(value) > 50:
+        abort(400, "Shorten the category name.")
+    return value
 
 
 def owned(model):
     return select(model).where(model.owner == session["uid"])
 
 
+def calendar_day(name):
+    raw = field(name, 10)
+    try:
+        parsed = date.fromisoformat(raw)
+        if parsed.isoformat() == raw and raw <= "9999-11-30":
+            return parsed
+    except ValueError:
+        pass
+    abort(400, "Choose a valid date in YYYY-MM-DD format.")
+
+
 def period():
     month = request.args.get("month", date.today().strftime("%Y-%m"))
+    if not re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", month) or not "0001-01" <= month <= "9999-11":
+        abort(400, "Choose a valid month from January 0001 to November 9999.")
     start = date.fromisoformat(month + "-01")
     return month, start, next_month(start, 1)
 
@@ -161,7 +198,7 @@ def auth():
     ):
         abort(400, "Enter a valid email and password.")
     if request.path.endswith("register"):
-        if len(password) < 10:
+        if len(password) < 10 or not password.strip():
             abort(400, "Use at least 10 characters for the password.")
         user = User(email=email, password=generate_password_hash(password))
         g.db.add(user)
@@ -202,15 +239,16 @@ def dashboard():
         )
     return dict(
         month=month,
+        ai_enabled=bool(os.getenv("GEMINI_API_KEY", "").strip()),
         **totals,
         email=g.db.get(User, session["uid"]).email,
-        entries=[record(x, "day", "amount", "label", "kind", "category") for x in rows],
+        entries=[record(x, "day", "amount", "label", "kind", "category", "occurrence") for x in rows],
         goals=[
             record(x, "label", "amount", "saved") for x in g.db.scalars(owned(Goal))
         ],
         rules=[
             record(x, "label", "amount", "category", "due")
-            for x in g.db.scalars(owned(Rule))
+            for x in g.db.scalars(owned(Rule).order_by(Rule.due, Rule.id))
         ],
         budgets=budgets,
     )
@@ -229,8 +267,11 @@ def save_entry(item_id=None):
     )
     if item is None:
         abort(404)
-    item.kind, item.day = kind, date.fromisoformat(field("day", 10))
-    item.label, item.category = field("label", 100), field("category", 50).title()
+    day = calendar_day("day")
+    if item.occurrence is not None and item.day != day:
+        abort(400, "Stop the recurring rule before moving its payment date.")
+    item.kind, item.day = kind, day
+    item.label, item.category = field("label", 100), category_name()
     item.amount = cents(request.json.get("amount"))
     g.db.add(item)
     g.db.commit()
@@ -240,7 +281,7 @@ def save_entry(item_id=None):
 @app.post("/api/budgets")
 def budget():
     month, _, _ = period()
-    category = field("category", 50).title()
+    category = category_name()
     item = g.db.scalar(
         owned(Budget).where(Budget.month == month, Budget.category == category)
     )
@@ -263,6 +304,17 @@ def goal():
     return {"id": item.id}
 
 
+@app.put("/api/goals/<int:item_id>")
+def adjust_goal(item_id):
+    goal = g.db.scalar(owned(Goal).where(Goal.id == item_id))
+    if not goal:
+        abort(404)
+    goal.amount = cents(request.json.get("amount"))
+    goal.label = field("label", 100)
+    g.db.commit()
+    return {"ok": True}
+
+
 @app.post("/api/goals/<int:item_id>/deposit")
 def deposit(item_id):
     amount = cents(request.json.get("amount"))
@@ -277,16 +329,28 @@ def deposit(item_id):
     return {"ok": True}
 
 
+@app.post("/api/goals/<int:item_id>/withdraw")
+def withdraw(item_id):
+    amount = cents(request.json.get("amount"))
+    changed = g.db.execute(update(Goal).where(
+        Goal.id == item_id, Goal.owner == session["uid"], Goal.saved >= amount
+    ).values(saved=Goal.saved - amount))
+    if not changed.rowcount:
+        abort(400, "Check the goal and its available balance.")
+    g.db.commit()
+    return {"ok": True}
+
+
 @app.post("/api/rules")
 def rule():
-    due = date.fromisoformat(field("due", 10))
+    due = calendar_day("due")
     if due.year < 2000:
         abort(400, "Choose a first payment from 2000 onwards.")
     item = Rule(
         owner=session["uid"],
         label=field("label", 100),
         amount=cents(request.json.get("amount")),
-        category=field("category", 50).title(),
+        category=category_name(),
         due=due,
         anchor=due.day,
     )
@@ -305,6 +369,10 @@ def remove(collection, item_id):
     item = g.db.scalar(owned(model).where(model.id == item_id))
     if not item:
         abort(404)
+    if model is Rule:
+        g.db.execute(update(Entry).where(
+            Entry.owner == session["uid"], Entry.occurrence == item_id
+        ).values(occurrence=None))
     g.db.delete(item)
     g.db.commit()
     return {"ok": True}
@@ -402,7 +470,7 @@ def insights():
         result = "\n".join(p["text"] for p in parts if p.get("text"))
         if not result:
             raise ValueError
-    except (URLError, TimeoutError, KeyError, ValueError, IndexError):
+    except (OSError, KeyError, ValueError, IndexError, TypeError, AttributeError):
         abort(
             503,
             "Gemini is unavailable. Check the model, key and quota, then try again.",
@@ -438,6 +506,8 @@ def receipt():
                 capture_output=True,
                 timeout=15,
             )
+            if result.returncode:
+                abort(422, "OCR failed. Check the language data or use a clearer image.")
             text = result.stdout.decode("utf-8", errors="replace")
         except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as exc:
             abort(
