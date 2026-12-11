@@ -442,6 +442,12 @@ class FinanceTests(unittest.TestCase):
             self.post(f"/goals/{key}/deposit", dict(amount=amount))
         self.assertEqual(self.dash()["goals"][0]["saved"], 30)
 
+    def test_deleted_goal_rejects_deposit(self):
+        key = self.post("/goals", dict(label="Trip", amount=500))["id"]
+        self.client.delete(f"/api/goals/{key}", headers=HEADERS)
+        r = self.client.post(f"/api/goals/{key}/deposit", json=dict(amount=1), headers=HEADERS)
+        self.assertEqual(r.status_code, 404)
+
     def test_required_header(self):
         key = self.entry()
         self.assertEqual(self.client.delete(f"/api/entries/{key}").status_code,403)
