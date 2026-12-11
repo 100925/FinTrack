@@ -796,6 +796,7 @@ export default function Home() {
               ))}
             </Card>
             <Card title="Savings goals">
+              <p className="sub">Completed goals · {data.goals.filter(x => x.saved >= x.amount).length}</p>
               <p className="sub mb-3">
                 Contributions and withdrawals track earmarked funds separately
                 from income and expenses.
