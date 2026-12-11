@@ -71,6 +71,13 @@ def prepare():
             abort(400, "Send a JSON object as the request body.")
 
 
+@app.after_request
+def prevent_api_caching(response):
+    if request.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
 @app.teardown_request
 def close(error):
     if "db" in g:
