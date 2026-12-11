@@ -138,6 +138,11 @@ class DomainRegressionTests(unittest.TestCase):
 
 class ApiRegressionTests(unittest.TestCase):
 
+    def test_gemini_null_response_handled(self):
+        self.assertEqual(self.entry().status_code, 200)
+        with patch.dict(os.environ, GEMINI_API_KEY="test-only"), patch("app.http.urlopen", return_value=io.BytesIO(b"null")):
+            self.assertEqual(self.post("insights", {}).status_code, 503)
+
     def test_ocr_failure_exit_code_rejected(self):
         from PIL import Image
         image = io.BytesIO()
