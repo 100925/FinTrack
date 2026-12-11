@@ -38,6 +38,8 @@ function Auth({ done }) {
             type="email"
             maxLength={254}
             autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
           />
           <Input
             title="Password"
