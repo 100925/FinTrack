@@ -20,7 +20,7 @@ from sqlalchemy.orm import sessionmaker
 from werkzeug.exceptions import HTTPException
 from werkzeug.security import generate_password_hash, check_password_hash
 
-from domain import cents, next_month, receipt_total, summary, parse_day
+from domain import cents, next_month, receipt_total, summary, parse_day, csv_cell
 from models import Base, Budget, Entry, Goal, Rule, User
 
 load_dotenv()
@@ -338,15 +338,12 @@ def report(fmt):
         writer = csv.writer(output)
         writer.writerow(["Date", "Type", "Category", "Description", "Amount (INR)"])
         for e in entries:
-            safe = lambda s: (
-                "'" + s if s.lstrip().startswith(("=", "+", "-", "@")) else s
-            )
             writer.writerow(
                 [
                     e.day,
                     e.kind,
-                    safe(e.category),
-                    safe(e.label),
+                    csv_cell(e.category),
+                    csv_cell(e.label),
                     f"{e.amount / 100:.2f}",
                 ]
             )
