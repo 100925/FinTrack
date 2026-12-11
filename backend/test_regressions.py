@@ -137,6 +137,9 @@ class DomainRegressionTests(unittest.TestCase):
 
 
 class ApiRegressionTests(unittest.TestCase):
+
+    def test_register_requires_object_payload(self):
+        self.assertEqual(self.post("register", []).status_code, 400)
     def setUp(self):
         self.assertEqual(str(db.kw["bind"].url), "sqlite://")
         self.assertFalse(inspect(db.kw["bind"]).get_table_names())
