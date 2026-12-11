@@ -479,6 +479,12 @@ class FinanceTests(unittest.TestCase):
             r = self.client.get("/api/report/" + fmt)
             self.assertIn(f"FinTrack-{self.month}.{fmt}", r.headers["Content-Disposition"])
 
+    def test_pdf_negative_balance(self):
+        from pypdf import PdfReader
+        self.entry("0.09")
+        pdf = PdfReader(io.BytesIO(self.client.get("/api/report/pdf").data))
+        self.assertIn("Balance: INR -0.09", pdf.pages[0].extract_text())
+
     def test_required_header(self):
         key = self.entry()
         self.assertEqual(self.client.delete(f"/api/entries/{key}").status_code,403)
