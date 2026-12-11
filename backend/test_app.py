@@ -508,6 +508,15 @@ class FinanceTests(unittest.TestCase):
             self.assertEqual(self.client.post("/api/insights", headers=HEADERS).status_code, 400)
             send.assert_not_called()
 
+    def test_insights_exclude_transaction_descriptions(self):
+        self.entry()
+        response = io.BytesIO(b'{"candidates":[{"content":{"parts":[{"text":"OK"}]}}]}')
+        with patch.dict(os.environ, GEMINI_API_KEY="test"), patch("app.http.urlopen", return_value=response) as send:
+            self.post("/insights", {})
+            payload = send.call_args.args[0].data
+            self.assertNotIn(b"Lunch", payload)
+            self.assertNotIn(self.credentials["email"].encode(), payload)
+
     def test_required_header(self):
         key = self.entry()
         self.assertEqual(self.client.delete(f"/api/entries/{key}").status_code,403)
