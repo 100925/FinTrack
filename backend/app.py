@@ -62,6 +62,9 @@ def prepare():
         "/api/health",
     ) and not session.get("uid"):
         abort(401, "Please sign in.")
+    if request.endpoint in {"auth", "save_entry", "budget", "goal", "deposit", "rule"}:
+        if request.method in {"POST", "PUT"} and not isinstance(request.get_json(silent=True), dict):
+            abort(400, "Send a JSON object as the request body.")
 
 
 @app.teardown_request
