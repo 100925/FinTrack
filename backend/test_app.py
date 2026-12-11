@@ -348,6 +348,10 @@ class FinanceTests(unittest.TestCase):
         for fmt in ("csv", "pdf"):
             self.assertEqual(self.client.get("/api/report/" + fmt).status_code, 401)
 
+    def test_anonymous_health_probe(self):
+        r = app.test_client().get("/api/health")
+        self.assertEqual(r.json, {"status": "ok"})
+
     def test_required_header(self):
         key = self.entry()
         self.assertEqual(self.client.delete(f"/api/entries/{key}").status_code,403)
