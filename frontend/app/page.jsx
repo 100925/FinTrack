@@ -777,6 +777,7 @@ export default function Home() {
                 Combined limits ·{" "}
                 {money(data.budgets.reduce((sum, b) => sum + b.amount, 0))}
               </p>
+              {!data.budgets.length && <p className="sub">Set a category limit for this month.</p>}
               {data.budgets.map((b) => (
                 <div className="item row" key={b.id}>
                   {b.category} · {money(b.spent)} / {money(b.amount)} ·{" "}
