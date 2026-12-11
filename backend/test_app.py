@@ -485,6 +485,13 @@ class FinanceTests(unittest.TestCase):
         pdf = PdfReader(io.BytesIO(self.client.get("/api/report/pdf").data))
         self.assertIn("Balance: INR -0.09", pdf.pages[0].extract_text())
 
+    def test_pdf_page_continuation(self):
+        from pypdf import PdfReader
+        for _ in range(46):
+            self.entry(2)
+        pdf = PdfReader(io.BytesIO(self.client.get("/api/report/pdf").data))
+        self.assertIn("Page 2", pdf.pages[1].extract_text())
+
     def test_required_header(self):
         key = self.entry()
         self.assertEqual(self.client.delete(f"/api/entries/{key}").status_code,403)
