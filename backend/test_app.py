@@ -430,6 +430,12 @@ class FinanceTests(unittest.TestCase):
             self.post(f"/goals/{key}/{action}", dict(amount="14.53"))
         self.assertEqual(self.dash()["goals"][0]["saved"], 0)
 
+    def test_deposit_does_not_change_ledger(self):
+        key = self.post("/goals", dict(label="Trip", amount=500))["id"]
+        self.post(f"/goals/{key}/deposit", dict(amount=55))
+        self.assertEqual(self.dash()["entries"], [])
+        self.assertEqual(self.dash()["balance"], 0)
+
     def test_required_header(self):
         key = self.entry()
         self.assertEqual(self.client.delete(f"/api/entries/{key}").status_code,403)
