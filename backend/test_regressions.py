@@ -18,6 +18,9 @@ HEADERS = {"X-FinTrack": "1"}
 
 class DomainRegressionTests(unittest.TestCase):
 
+    def test_exponent_amount_exact_conversion(self):
+        self.assertEqual(cents("1E+2"), 10000)
+
     def test_amount_above_limit_rejected(self):
         with self.assertRaises(ValueError):
             cents("999999999.01")
