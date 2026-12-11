@@ -343,6 +343,11 @@ class FinanceTests(unittest.TestCase):
         r = self.client.post("/api/login", json=dict(self.credentials, password=["secret"]), headers=HEADERS)
         self.assertEqual(r.status_code, 400)
 
+    def test_logout_blocks_all_exports(self):
+        self.post("/logout", {})
+        for fmt in ("csv", "pdf"):
+            self.assertEqual(self.client.get("/api/report/" + fmt).status_code, 401)
+
     def test_required_header(self):
         key = self.entry()
         self.assertEqual(self.client.delete(f"/api/entries/{key}").status_code,403)
