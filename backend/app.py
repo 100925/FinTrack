@@ -423,7 +423,8 @@ def report(fmt):
             if y < 50:
                 pdf.showPage()
                 pdf.setFont("Helvetica", 10)
-                y = 790
+                pdf.drawString(40, 805, f"FinTrack | {month} | Page {pdf.getPageNumber()}")
+                y = 780
             pdf.drawString(
                 40, y, f"{e.day}   {e.kind}   {e.category[:18]}   {e.label[:32]}"
             )
