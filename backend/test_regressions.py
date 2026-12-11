@@ -138,6 +138,10 @@ class DomainRegressionTests(unittest.TestCase):
 
 class ApiRegressionTests(unittest.TestCase):
 
+    def test_entry_trims_and_normalizes_category(self):
+        self.assertEqual(self.entry(category="  food  ").status_code, 200)
+        self.assertEqual(self.dash()["entries"][0]["category"], "Food")
+
     def test_entry_rejects_blank_description(self):
         self.assertEqual(self.entry(label="   ").status_code, 400)
 
