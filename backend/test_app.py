@@ -374,6 +374,12 @@ class FinanceTests(unittest.TestCase):
         self.assertEqual(self.dash()["entries"][0]["label"], "Lunch")
         self.assertEqual(self.dash()["expense"], 12500)
 
+    def test_deletion_updates_totals(self):
+        key = self.entry()
+        self.client.delete(f"/api/entries/{key}", headers=HEADERS)
+        self.assertEqual(self.dash()["categories"], {})
+        self.assertEqual(self.dash()["balance"], 0)
+
     def test_required_header(self):
         key = self.entry()
         self.assertEqual(self.client.delete(f"/api/entries/{key}").status_code,403)
