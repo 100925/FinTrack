@@ -19,6 +19,8 @@ async function api(path, method = "GET", body) {
   const data = await res
     .json()
     .catch(() => ({ error: "Could not reach the Flask API." }));
+  if (!data || typeof data !== "object" || Array.isArray(data))
+    throw new Error("Unexpected server response. Reload before retrying.");
   if (!res.ok || data.error)
     throw Object.assign(new Error(data.error || "Request failed."), {
       status: res.status,
