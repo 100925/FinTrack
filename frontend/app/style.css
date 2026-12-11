@@ -288,3 +288,5 @@ fieldset:disabled button {
 button:enabled:active {
   transform: translateY(1px);
 }
+
+td:nth-child(2), td:nth-child(3) { overflow-wrap: anywhere; max-width: 24rem; }
