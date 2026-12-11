@@ -138,6 +138,9 @@ class DomainRegressionTests(unittest.TestCase):
 
 class ApiRegressionTests(unittest.TestCase):
 
+    def test_entry_rejects_missing_json(self):
+        self.assertEqual(self.client.post("/api/entries", headers=HEADERS).status_code, 400)
+
     def test_login_rejects_malformed_json(self):
         r = self.client.post("/api/login", data="{", content_type="application/json", headers=HEADERS)
         self.assertEqual(r.status_code, 400)
