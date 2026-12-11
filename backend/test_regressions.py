@@ -18,6 +18,9 @@ HEADERS = {"X-FinTrack": "1"}
 
 class DomainRegressionTests(unittest.TestCase):
 
+    def test_receipt_ignores_subtotal_and_tax(self):
+        self.assertEqual(receipt_total("Subtotal 50.00\nTotal tax 5.00"), "")
+
     def test_csv_normal_text_unchanged(self):
         self.assertEqual(csv_cell("Lunch, tea"), "Lunch, tea")
 
