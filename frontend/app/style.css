@@ -296,3 +296,5 @@ th:nth-child(5), td:nth-child(5) { text-align: right; }
 @media (prefers-reduced-motion: reduce) { button:enabled:active { transform: none; } }
 
 @media print { tr, .item { break-inside: avoid; } }
+
+a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
