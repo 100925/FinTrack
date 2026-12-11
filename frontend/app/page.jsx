@@ -516,6 +516,7 @@ export default function Home() {
                   )}
                 </select>
               </label>
+              <p role="status" className="sub">Showing {visibleEntries.length} of {data.entries.length} transactions.</p>
               <div className="scroll">
                 <table>
                   <thead>
