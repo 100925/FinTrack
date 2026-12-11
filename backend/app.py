@@ -223,7 +223,7 @@ def dashboard():
         email=g.db.get(User, session["uid"]).email,
         entries=[record(x, "day", "amount", "label", "kind", "category") for x in rows],
         goals=[
-            record(x, "label", "amount", "saved") for x in g.db.scalars(owned(Goal))
+            record(x, "label", "amount", "saved") for x in g.db.scalars(owned(Goal).order_by(Goal.id))
         ],
         rules=[
             record(x, "label", "amount", "category", "due")
