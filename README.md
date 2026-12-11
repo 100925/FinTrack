@@ -43,7 +43,7 @@ npm.cmd run dev
 4. Create a monthly Transport expense starting today. Refresh Overview twice. The payment appears once. A rule on January 31 uses the final day of February and returns to March 31. Due payments are posted when the ledger, reports or insights are accessed.
 5. Under Transactions, upload a clear PNG/JPEG or a PDF with selectable text. Review the extracted text and suggested amount, fill in the remaining fields, and save. Use photos for scanned PDFs. Files are processed in memory, with a 4 MiB request limit. Only confirmed transaction details are stored.
 6. Under Reports, download the selected month as PDF or CSV. Overview has an interactive category chart with hover values and clickable legend entries.
-7. Optionally add GEMINI_API_KEY and a model enabled for that key in backend/.env, restart Flask, then choose Generate insights. Only monthly totals and category names are sent. A missing key or provider failure displays an actionable message. Other features work independently.
+7. Optionally add GEMINI_API_KEY and a model enabled for that key in backend/.env, restart Flask, then choose Generate insights. Only monthly totals and category names are sent. Without a key, choose Local summary. A provider failure displays a message. Other features work independently.
 
 ## Project map
 | Location | Contents |
@@ -83,3 +83,11 @@ npm.cmd run build
 - **Missing secret** — generate SECRET_KEY using the setup command and restart Flask.
 - **PowerShell blocks npm.ps1** — the commands above use npm.cmd and call the venv's Python executable directly.
 - **Photo extraction fails** — verify tesseract --version in a new terminal or set TESSERACT_CMD to the executable path and restart Flask.
+
+## Regression checks
+Use a clean local demo database. The browser test creates a new disposable user on each run.
+With both servers running, install Playwright for Python and its Chromium browser.
+Run tests/browser_smoke.py from the repository root with Python. Set CHROME_PATH only when using a separate Chromium executable.
+The flow checks desktop and 375px layouts, login, editing, budgets, savings, recurring bills and downloads.
+The backend suite also exercises PNG extraction when English Tesseract is installed.
+Live Gemini and production deployment need separate verification.
