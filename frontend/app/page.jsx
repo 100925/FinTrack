@@ -796,6 +796,8 @@ export default function Home() {
               ))}
             </Card>
             <Card title="Savings goals">
+              <p className="sub">Saved beyond targets · {money(data.goals.reduce((n, x) => n + Math.max(x.saved - x.amount, 0), 0))}</p>
+              <p className="sub">Still needed across goals · {money(data.goals.reduce((n, x) => n + Math.max(x.amount - x.saved, 0), 0))}</p>
               <p className="sub">Completed goals · {data.goals.filter(x => x.saved >= x.amount).length}</p>
               <p className="sub mb-3">
                 Contributions and withdrawals track earmarked funds separately
