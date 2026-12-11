@@ -176,7 +176,7 @@ export default function Home() {
     );
   const query = "?month=" + month,
     cats = Object.keys(data.categories).sort(
-      (a, b) => data.categories[b] - data.categories[a],
+      (a, b) => data.categories[b] - data.categories[a] || a.localeCompare(b),
     );
   const visibleRows = data.entries
     .filter((x) => !filter || x.category === filter)
