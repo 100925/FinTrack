@@ -723,7 +723,7 @@ export default function Home() {
                   <tbody>
                     {visibleRows.map((x) => (
                       <tr key={x.id}>
-                        <td>{x.day}</td>
+                        <td><time dateTime={x.day}>{x.day}</time></td>
                         <td>{x.label}{x.occurrence && <small> · Recurring</small>}</td>
                         <td>{x.category}</td>
                         <td>{x.kind}</td>
