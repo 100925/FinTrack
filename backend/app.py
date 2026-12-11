@@ -430,7 +430,7 @@ def report(fmt):
             pdf.drawString(
                 40, y, f"{e.day}   {e.kind}   {e.category[:18]}   {e.label[:32]}"
             )
-            pdf.drawRightString(550, y, f"{e.amount / 100:,.2f}")
+            pdf.drawRightString(550, y, decimal_amount(e.amount, True))
             y -= 16
         pdf.save()
         mime = "application/pdf"
