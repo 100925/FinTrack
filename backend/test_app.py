@@ -401,6 +401,12 @@ class FinanceTests(unittest.TestCase):
         self.assertEqual(self.dash()["categories"], {"Food": 200})
         self.assertEqual(self.dash()["balance"], 600)
 
+    def test_case_insensitive_budget_update(self):
+        for name, amount in [("food", 10), (" FOOD ", 20)]:
+            self.post("/budgets", dict(category=name, amount=amount))
+        rows = self.dash()["budgets"]
+        self.assertEqual([b["amount"] for b in rows], [2000])
+
     def test_required_header(self):
         key = self.entry()
         self.assertEqual(self.client.delete(f"/api/entries/{key}").status_code,403)
