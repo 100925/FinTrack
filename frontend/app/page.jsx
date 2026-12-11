@@ -114,7 +114,7 @@ function Auth({ done }) {
       <h1>{register ? "Create your account" : "Welcome back"}</h1>
       <div className="card">
         <form onSubmit={submit}>
-          <Input title="Email" name="email" type="email" autoComplete="email" />
+          <Input title="Email" name="email" type="email" maxLength={254} autoComplete="email" />
           <Input
             title="Password"
             name="password"
