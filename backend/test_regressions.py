@@ -18,6 +18,10 @@ HEADERS = {"X-FinTrack": "1"}
 
 class DomainRegressionTests(unittest.TestCase):
 
+    def test_boolean_is_not_money(self):
+        with self.assertRaises(ValueError):
+            cents(True)
+
     def test_exponent_amount_exact_conversion(self):
         self.assertEqual(cents("1E+2"), 10000)
 
