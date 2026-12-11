@@ -154,6 +154,7 @@ export default function Home() {
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   const [search, setSearch] = useState("");
+  const [kindFilter, setKindFilter] = useState("");
   const [filter, setFilter] = useState(""),
     [edit, setEdit] = useState(null),
     [receipt, setReceipt] = useState(null),
@@ -254,7 +255,7 @@ export default function Home() {
     cats = Object.keys(data.categories);
   const visibleEntries = data.entries.filter((x) => {
     const term = search.trim().toLowerCase();
-    return (!filter || x.category === filter) &&
+    return (!kindFilter || x.kind === kindFilter) && (!filter || x.category === filter) &&
       (!term || `${x.label} ${x.category}`.toLowerCase().includes(term));
   });
   const changeMonth = (e) => {
@@ -492,6 +493,14 @@ export default function Home() {
               <label>
                 Search transactions
                 <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
+              </label>
+              <label>
+                Filter by type
+                <select value={kindFilter} onChange={(e) => setKindFilter(e.target.value)}>
+                  <option value="">All types</option>
+                  <option value="income">Income</option>
+                  <option value="expense">Expense</option>
+                </select>
               </label>
               <label>
                 Filter by category
