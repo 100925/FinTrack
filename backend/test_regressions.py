@@ -18,6 +18,10 @@ HEADERS = {"X-FinTrack": "1"}
 
 class DomainRegressionTests(unittest.TestCase):
 
+    def test_summary_negative_balance(self):
+        rows = [SimpleNamespace(kind="expense", amount=99, category="Food")]
+        self.assertEqual(summary(rows)["balance"], -99)
+
     def test_summary_income_excluded_from_spending(self):
         rows = [SimpleNamespace(kind="income", amount=100, category="Salary")]
         self.assertEqual(summary(rows)["categories"], {})
