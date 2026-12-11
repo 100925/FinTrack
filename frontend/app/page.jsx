@@ -806,6 +806,7 @@ export default function Home() {
                 Total saved across goals ·{" "}
                 {money(data.goals.reduce((sum, x) => sum + x.saved, 0))}
               </p>
+              {!data.goals.length && <p className="sub">Create a goal to start tracking savings.</p>}
               {data.goals.map((x) => (
                 <div className="item" key={x.id}>
                   <strong>{x.label}</strong> · {money(x.saved)} /{" "}
