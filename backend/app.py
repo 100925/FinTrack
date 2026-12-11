@@ -204,7 +204,7 @@ def dashboard():
     month, rows = monthly()
     totals = summary(rows)
     budgets = []
-    for item in g.db.scalars(owned(Budget).where(Budget.month == month)):
+    for item in g.db.scalars(owned(Budget).where(Budget.month == month).order_by(Budget.category, Budget.id)):
         spent = totals["categories"].get(item.category, 0)
         budgets.append(
             dict(
