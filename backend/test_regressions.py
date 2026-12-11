@@ -138,6 +138,12 @@ class DomainRegressionTests(unittest.TestCase):
 
 class ApiRegressionTests(unittest.TestCase):
 
+    def test_recurring_rules_sorted_by_due_date(self):
+        for offset in (20, 10):
+            due = (date.today() + timedelta(days=offset)).isoformat()
+            self.assertEqual(self.post("rules", dict(label=str(offset), category="Food", amount=10, due=due)).status_code, 200)
+        self.assertEqual([r["label"] for r in self.dash()["rules"]], ["10", "20"])
+
     def test_goal_creation_order(self):
         for label in ("Travel", "Books"):
             self.assertEqual(self.post("goals", dict(label=label, amount=100)).status_code, 200)
