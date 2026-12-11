@@ -333,6 +333,12 @@ class FinanceTests(unittest.TestCase):
         result = self.post("/login", dict(self.credentials, email=" DEMO@EXAMPLE.COM "))
         self.assertEqual(result["email"], self.credentials["email"])
 
+    def test_failed_login_leaves_session_anonymous(self):
+        self.post("/logout", {})
+        r = self.client.post("/api/login", json=dict(self.credentials, password="wrong"), headers=HEADERS)
+        self.assertEqual(r.status_code, 401)
+        self.assertEqual(self.client.get("/api/dashboard").status_code, 401)
+
     def test_required_header(self):
         key = self.entry()
         self.assertEqual(self.client.delete(f"/api/entries/{key}").status_code,403)
