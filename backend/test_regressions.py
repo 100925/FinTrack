@@ -18,6 +18,9 @@ HEADERS = {"X-FinTrack": "1"}
 
 class DomainRegressionTests(unittest.TestCase):
 
+    def test_parse_leap_day(self):
+        self.assertEqual(parse_day("2024-02-29"), date(2024, 2, 29))
+
     def test_first_day_anchor_stays_first(self):
         self.assertEqual(next_month(date(2025, 6, 1), 1), date(2025, 7, 1))
 
