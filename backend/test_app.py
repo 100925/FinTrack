@@ -324,6 +324,10 @@ class FinanceTests(unittest.TestCase):
         from domain import receipt_total
         self.assertEqual(receipt_total("Balance Due 49.80"), "49.80")
 
+    def test_amount_due(self):
+        from domain import receipt_total
+        self.assertEqual(receipt_total("Amount Due 49.80"), "49.80")
+
     def test_required_header(self):
         key = self.entry()
         self.assertEqual(self.client.delete(f"/api/entries/{key}").status_code,403)
