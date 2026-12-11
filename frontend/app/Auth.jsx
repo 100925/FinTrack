@@ -8,6 +8,7 @@ function Auth({ done }) {
   const [visible, setVisible] = useState(false);
   async function submit(e) {
     e.preventDefault();
+    if (busy) return;
     setBusy(true);
     setError("");
     try {
