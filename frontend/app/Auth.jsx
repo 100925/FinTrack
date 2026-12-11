@@ -31,7 +31,7 @@ function Auth({ done }) {
       </div>
       <h1>{register ? "Create your account" : "Welcome back"}</h1>
       <div className="card">
-        <form onSubmit={submit}>
+        <form onSubmit={submit} aria-busy={busy}>
           <Input
             title="Email"
             name="email"
