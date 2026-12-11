@@ -745,6 +745,7 @@ export default function Home() {
                             </button>
                             <button
                               className="quiet"
+                              title={"Delete transaction " + x.label + " on " + x.day}
                               onClick={() => remove("entries/" + x.id, x.label)}
                             >
                               Delete
