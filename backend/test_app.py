@@ -470,6 +470,10 @@ class FinanceTests(unittest.TestCase):
         text = self.client.get("/api/report/csv").data.decode("utf-8-sig")
         self.assertEqual(list(csv.reader(io.StringIO(text)))[1][3], label)
 
+    def test_csv_header_without_entries(self):
+        r = self.client.get("/api/report/csv")
+        self.assertEqual(r.data.decode("utf-8-sig").splitlines(), ["Date,Type,Category,Description,Amount (INR)"])
+
     def test_required_header(self):
         key = self.entry()
         self.assertEqual(self.client.delete(f"/api/entries/{key}").status_code,403)
