@@ -724,7 +724,7 @@ export default function Home() {
                     {visibleRows.map((x) => (
                       <tr key={x.id}>
                         <td>{x.day}</td>
-                        <td>{x.label}</td>
+                        <td>{x.label}{x.occurrence && <small> · Recurring</small>}</td>
                         <td>{x.category}</td>
                         <td>{x.kind}</td>
                         <td>{money(x.amount)}</td>
