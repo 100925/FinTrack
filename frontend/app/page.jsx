@@ -153,6 +153,7 @@ export default function Home() {
     [guest, setGuest] = useState(false),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
+  const [search, setSearch] = useState("");
   const [filter, setFilter] = useState(""),
     [edit, setEdit] = useState(null),
     [receipt, setReceipt] = useState(null),
@@ -251,6 +252,11 @@ export default function Home() {
     );
   const query = "?month=" + month,
     cats = Object.keys(data.categories);
+  const visibleEntries = data.entries.filter((x) => {
+    const term = search.trim().toLowerCase();
+    return (!filter || x.category === filter) &&
+      (!term || `${x.label} ${x.category}`.toLowerCase().includes(term));
+  });
   const changeMonth = (e) => {
     if (e.target.value) setMonth(e.target.value);
   };
@@ -484,6 +490,10 @@ export default function Home() {
             </Card>
             <Card title="Transaction history">
               <label>
+                Search transactions
+                <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
+              </label>
+              <label>
                 Filter by category
                 <select
                   value={filter}
@@ -514,9 +524,7 @@ export default function Home() {
                     </tr>
                   </thead>
                   <tbody>
-                    {data.entries
-                      .filter((x) => !filter || x.category === filter)
-                      .map((x) => (
+                    {visibleEntries.map((x) => (
                         <tr key={x.id}>
                           <td>{x.day}</td>
                           <td>{x.label}</td>
@@ -547,7 +555,7 @@ export default function Home() {
                   </tbody>
                 </table>
               </div>
-              {!data.entries.some((x) => !filter || x.category === filter) && (
+              {!visibleEntries.length && (
                 <p>No matching transactions this month.</p>
               )}
             </Card>
