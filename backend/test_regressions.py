@@ -138,6 +138,11 @@ class DomainRegressionTests(unittest.TestCase):
 
 class ApiRegressionTests(unittest.TestCase):
 
+    def test_budgets_alphabetical_order(self):
+        for category in ("Transport", "Food"):
+            self.assertEqual(self.post("budgets?month=" + self.month, dict(category=category, amount=100)).status_code, 200)
+        self.assertEqual([b["category"] for b in self.dash()["budgets"]], ["Food", "Transport"])
+
     def test_gemini_nontext_parts_ignored(self):
         self.assertEqual(self.entry().status_code, 200)
         raw = b'{"candidates":[{"content":{"parts":[{"text":12},{"text":" valid insight "}]}}]}'
