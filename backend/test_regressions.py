@@ -138,6 +138,9 @@ class DomainRegressionTests(unittest.TestCase):
 
 class ApiRegressionTests(unittest.TestCase):
 
+    def test_entry_rejects_unknown_kind(self):
+        self.assertEqual(self.entry(kind="transfer").status_code, 400)
+
     def test_entry_rejects_impossible_date(self):
         self.assertEqual(self.entry(day="2025-02-30").status_code, 400)
 
