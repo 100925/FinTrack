@@ -18,6 +18,9 @@ HEADERS = {"X-FinTrack": "1"}
 
 class DomainRegressionTests(unittest.TestCase):
 
+    def test_csv_normal_text_unchanged(self):
+        self.assertEqual(csv_cell("Lunch, tea"), "Lunch, tea")
+
     def test_csv_tab_prefix_neutralized(self):
         self.assertEqual(csv_cell("\tvalue"), "'\tvalue")
 
