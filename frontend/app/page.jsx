@@ -155,6 +155,7 @@ export default function Home() {
     [busy, setBusy] = useState(false);
   const [search, setSearch] = useState("");
   const [kindFilter, setKindFilter] = useState("");
+  const [sortOrder, setSortOrder] = useState("newest");
   const [filter, setFilter] = useState(""),
     [edit, setEdit] = useState(null),
     [receipt, setReceipt] = useState(null),
@@ -257,6 +258,11 @@ export default function Home() {
     const term = search.trim().toLowerCase();
     return (!kindFilter || x.kind === kindFilter) && (!filter || x.category === filter) &&
       (!term || `${x.label} ${x.category}`.toLowerCase().includes(term));
+  }).sort((a, b) => {
+    if (sortOrder === "amount-desc") return b.amount - a.amount || b.id - a.id;
+    if (sortOrder === "amount-asc") return a.amount - b.amount || b.id - a.id;
+    if (sortOrder === "oldest") return a.day.localeCompare(b.day) || a.id - b.id;
+    return b.day.localeCompare(a.day) || b.id - a.id;
   });
   const changeMonth = (e) => {
     if (e.target.value) setMonth(e.target.value);
@@ -521,7 +527,16 @@ export default function Home() {
                   )}
                 </select>
               </label>
-              <button type="button" className="quiet" onClick={() => { setSearch(""); setKindFilter(""); setFilter(""); }}>
+              <label>
+                Sort transactions
+                <select value={sortOrder} onChange={(e) => setSortOrder(e.target.value)}>
+                  <option value="newest">Newest first</option>
+                  <option value="oldest">Oldest first</option>
+                  <option value="amount-desc">Highest amount</option>
+                  <option value="amount-asc">Lowest amount</option>
+                </select>
+              </label>
+              <button type="button" className="quiet" onClick={() => { setSortOrder("newest"); setSearch(""); setKindFilter(""); setFilter(""); }}>
                 Clear filters
               </button>
               <p role="status" className="sub">Showing {visibleEntries.length} of {data.entries.length} transactions.</p>
