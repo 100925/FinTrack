@@ -75,6 +75,7 @@ def prepare():
 def prevent_api_caching(response):
     if request.path.startswith("/api/"):
         response.headers["Cache-Control"] = "no-store"
+        response.headers["X-Content-Type-Options"] = "nosniff"
     return response
 
 
