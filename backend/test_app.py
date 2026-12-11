@@ -419,6 +419,11 @@ class FinanceTests(unittest.TestCase):
         self.assertEqual(self.dash()["budgets"], [])
         self.assertEqual(self.dash()["expense"], 12500)
 
+    def test_budget_display_order(self):
+        for name in ("Travel", "Food", "Books"):
+            self.post("/budgets", dict(category=name, amount=40))
+        self.assertEqual([b["category"] for b in self.dash()["budgets"]], ["Books", "Food", "Travel"])
+
     def test_required_header(self):
         key = self.entry()
         self.assertEqual(self.client.delete(f"/api/entries/{key}").status_code,403)
