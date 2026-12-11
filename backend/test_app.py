@@ -339,6 +339,19 @@ class FinanceTests(unittest.TestCase):
         self.assertEqual(r.status_code, 401)
         self.assertEqual(self.client.get("/api/dashboard").status_code, 401)
 
+    def test_login_rejects_non_text_password(self):
+        r = self.client.post("/api/login", json=dict(self.credentials, password=["secret"]), headers=HEADERS)
+        self.assertEqual(r.status_code, 400)
+
+    def test_logout_blocks_all_exports(self):
+        self.post("/logout", {})
+        for fmt in ("csv", "pdf"):
+            self.assertEqual(self.client.get("/api/report/" + fmt).status_code, 401)
+
+    def test_anonymous_health_probe(self):
+        r = app.test_client().get("/api/health")
+        self.assertEqual(r.json, {"status": "ok"})
+
     def test_required_header(self):
         key = self.entry()
         self.assertEqual(self.client.delete(f"/api/entries/{key}").status_code,403)
