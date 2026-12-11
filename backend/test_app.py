@@ -312,6 +312,10 @@ class FinanceTests(unittest.TestCase):
         r = self.client.post("/api/receipt", data={"file": (io.BytesIO(), "empty.png")}, headers=HEADERS)
         self.assertEqual(r.status_code, 400)
 
+    def test_paise_precision(self):
+        from domain import decimal_amount
+        self.assertEqual(decimal_amount(9007199254740993), "90071992547409.93")
+
     def test_required_header(self):
         key = self.entry()
         self.assertEqual(self.client.delete(f"/api/entries/{key}").status_code,403)

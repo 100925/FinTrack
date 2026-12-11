@@ -40,6 +40,12 @@ def receipt_total(text):
     return candidates[-1] if candidates else ""
 
 
+def decimal_amount(paise, grouped=False):
+    whole, fraction = divmod(abs(paise), 100)
+    digits = format(whole, ",d" if grouped else "d")
+    return f"{'-' if paise < 0 else ''}{digits}.{fraction:02d}"
+
+
 def summary(entries):
     income = expense = 0
     categories = {}
