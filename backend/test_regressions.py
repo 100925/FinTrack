@@ -138,6 +138,9 @@ class DomainRegressionTests(unittest.TestCase):
 
 class ApiRegressionTests(unittest.TestCase):
 
+    def test_goal_rejects_string_json(self):
+        self.assertEqual(self.post("goals", "bad").status_code, 400)
+
     def test_budget_rejects_array_json(self):
         self.assertEqual(self.post("budgets", []).status_code, 400)
 
