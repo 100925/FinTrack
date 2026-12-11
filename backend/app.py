@@ -62,6 +62,10 @@ def prepare():
         "/api/health",
     ) and not session.get("uid"):
         abort(401, "Please sign in.")
+    if session.get("uid") and g.db.get(User, session["uid"]) is None:
+        session.clear()
+        if request.path not in ("/api/register", "/api/login", "/api/health"):
+            abort(401, "Please sign in again.")
     if request.endpoint in {"auth", "save_entry", "budget", "goal", "deposit", "rule"}:
         if request.method in {"POST", "PUT"} and not isinstance(request.get_json(silent=True), dict):
             abort(400, "Send a JSON object as the request body.")
