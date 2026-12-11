@@ -352,6 +352,11 @@ class FinanceTests(unittest.TestCase):
         r = app.test_client().get("/api/health")
         self.assertEqual(r.json, {"status": "ok"})
 
+    def test_malformed_json_does_not_write(self):
+        r = self.client.post("/api/goals", data="{", content_type="application/json", headers=HEADERS)
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(self.dash()["goals"], [])
+
     def test_required_header(self):
         key = self.entry()
         self.assertEqual(self.client.delete(f"/api/entries/{key}").status_code,403)
