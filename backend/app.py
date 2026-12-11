@@ -443,8 +443,10 @@ def report(fmt):
 def insights():
     if not os.getenv("GEMINI_API_KEY", "").strip():
         abort(503, "Add GEMINI_API_KEY to the backend environment to enable insights.")
-    if time.time() - session.get("last_ai", 0) < 30:
-        abort(429, "Wait 30 seconds before refreshing insights.")
+    elapsed = time.time() - session.get("last_ai", 0)
+    if elapsed < 30:
+        wait = 30 - int(elapsed)
+        return {"error": f"Retry insights in {wait} seconds."}, 429, {"Retry-After": str(wait)}
     _, entries = monthly()
     if not entries:
         abort(400, "Add a transaction for this month first.")
