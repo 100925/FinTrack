@@ -59,7 +59,7 @@ function Auth({ done }) {
           </button>
           {register && <p className="sub">Use at least 10 characters.</p>}
           <button disabled={busy}>
-            {register ? "Create account" : "Sign in"}
+            {busy ? "Please wait…" : register ? "Create account" : "Sign in"}
           </button>
         </form>
         <button
