@@ -227,7 +227,7 @@ def dashboard():
         ],
         rules=[
             record(x, "label", "amount", "category", "due")
-            for x in g.db.scalars(owned(Rule))
+            for x in g.db.scalars(owned(Rule).order_by(Rule.due, Rule.id))
         ],
         budgets=budgets,
     )
