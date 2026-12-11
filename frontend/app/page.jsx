@@ -276,7 +276,11 @@ export default function Home() {
             onClick={() =>
               run(async () => {
                 await api("logout", "POST");
+                revision.current++;
                 setData(null);
+                setSearch("");
+                setKindFilter("");
+                setFilter("");
                 setGuest(true);
               })
             }
