@@ -1,0 +1,47 @@
+"""Regression tests for FinTrack; use a disposable in-memory database."""
+import io
+import os
+import unittest
+from datetime import date, timedelta
+from types import SimpleNamespace
+from unittest.mock import patch
+
+os.environ["SECRET_KEY"] = "regression-only-test-secret"
+os.environ["DATABASE_URL"] = "sqlite://"
+from app import app, db
+from models import Base, User, Rule, Entry
+from domain import cents, next_month, receipt_total, summary, parse_day, csv_cell, format_paise
+from sqlalchemy import inspect, select
+
+HEADERS = {"X-FinTrack": "1"}
+
+
+class DomainRegressionTests(unittest.TestCase):
+    def test_smallest_valid_amount(self):
+        self.assertEqual(cents("0.01"), 1)
+
+
+class ApiRegressionTests(unittest.TestCase):
+    def setUp(self):
+        self.assertEqual(str(db.kw["bind"].url), "sqlite://")
+        self.assertFalse(inspect(db.kw["bind"]).get_table_names())
+        Base.metadata.create_all(db.kw["bind"])
+        self.addCleanup(Base.metadata.drop_all, db.kw["bind"])
+        self.client = app.test_client()
+        self.month = date.today().strftime("%Y-%m")
+        self.day = self.month + "-01"
+        self.credentials = {"email": "regression@example.com", "password": "Regression123"}
+        self.assertEqual(self.post("register", self.credentials).status_code, 200)
+
+    def post(self, path, payload):
+        return self.client.post("/api/" + path, json=payload, headers=HEADERS)
+
+    def entry(self, **overrides):
+        payload = dict(kind="expense", day=self.day, category="Food", label="Lunch", amount="12.34")
+        payload.update(overrides)
+        return self.post("entries", payload)
+
+    def dash(self):
+        response = self.client.get("/api/dashboard?month=" + self.month)
+        self.assertEqual(response.status_code, 200)
+        return response.json
