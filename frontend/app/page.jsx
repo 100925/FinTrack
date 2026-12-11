@@ -886,6 +886,7 @@ export default function Home() {
                   {x.label} · {x.category} · {money(x.amount)} · Next {x.due}
                   <button
                     className="quiet"
+                    title={"Stop rule " + x.label}
                     onClick={() => remove("rules/" + x.id, x.label)}
                   >
                     Stop rule
