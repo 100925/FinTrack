@@ -463,6 +463,13 @@ class FinanceTests(unittest.TestCase):
         self.assertEqual(feb, date(2024, 2, 29))
         self.assertEqual(next_month(feb, 31), date(2024, 3, 31))
 
+    def test_csv_unicode_and_quoting(self):
+        import csv
+        label = 'Tea, "large" ₹'
+        self.post("/entries", dict(kind="expense", label=label, category="Cafe", day=self.day, amount=5))
+        text = self.client.get("/api/report/csv").data.decode("utf-8-sig")
+        self.assertEqual(list(csv.reader(io.StringIO(text)))[1][3], label)
+
     def test_required_header(self):
         key = self.entry()
         self.assertEqual(self.client.delete(f"/api/entries/{key}").status_code,403)
