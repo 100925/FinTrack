@@ -414,7 +414,7 @@ def report(fmt):
             40,
             766,
             "   ".join(
-                f"{k.title()}: INR {totals[k] / 100:,.2f}"
+                f"{k.title()}: INR {decimal_amount(totals[k], True)}"
                 for k in ("income", "expense", "balance")
             ),
         )
