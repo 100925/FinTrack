@@ -357,6 +357,15 @@ class FinanceTests(unittest.TestCase):
         self.assertEqual(r.status_code, 400)
         self.assertEqual(self.dash()["goals"], [])
 
+    def test_entry_update_moves_month(self):
+        key = self.entry()
+        day = "2021-02-01" if self.month != "2021-02" else "2022-02-01"
+        body = dict(kind="income", label="Refund", category="Shop", amount="4.35", day=day)
+        r = self.client.put(f"/api/entries/{key}", headers=HEADERS, json=body)
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(self.dash()["entries"], [])
+        self.assertEqual(self.client.get("/api/dashboard?month=" + day[:7]).json["income"], 435)
+
     def test_required_header(self):
         key = self.entry()
         self.assertEqual(self.client.delete(f"/api/entries/{key}").status_code,403)
