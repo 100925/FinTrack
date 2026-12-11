@@ -18,6 +18,9 @@ HEADERS = {"X-FinTrack": "1"}
 
 class DomainRegressionTests(unittest.TestCase):
 
+    def test_csv_formula_after_whitespace_neutralized(self):
+        self.assertEqual(csv_cell("  @SUM(1)"), "'  @SUM(1)")
+
     def test_csv_formula_prefix_neutralized(self):
         self.assertEqual(csv_cell("=1+1"), "'=1+1")
 
