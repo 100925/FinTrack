@@ -179,6 +179,7 @@ export default function Home() {
   useEffect(() => {
     setData(null);
     setError("");
+    setFilter("");
     setInsight("");
     setReceipt(null);
     setEdit(null);
