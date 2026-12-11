@@ -8,6 +8,7 @@ function Auth({ done }) {
   const [visible, setVisible] = useState(false);
   async function submit(e) {
     e.preventDefault();
+    if (busy) return;
     setBusy(true);
     setError("");
     try {
@@ -31,7 +32,7 @@ function Auth({ done }) {
       </div>
       <h1>{register ? "Create your account" : "Welcome back"}</h1>
       <div className="card">
-        <form onSubmit={submit}>
+        <form onSubmit={submit} aria-busy={busy}>
           <Input
             title="Email"
             name="email"
@@ -59,7 +60,7 @@ function Auth({ done }) {
           </button>
           {register && <p className="sub">Use at least 10 characters.</p>}
           <button disabled={busy}>
-            {register ? "Create account" : "Sign in"}
+            {busy ? "Please wait…" : register ? "Create account" : "Sign in"}
           </button>
         </form>
         <button

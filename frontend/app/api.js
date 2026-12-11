@@ -9,7 +9,9 @@ async function api(path, method = "GET", body) {
       ...(!upload && body ? { "Content-Type": "application/json" } : {}),
     },
     body: upload ? body : JSON.stringify(body),
-  }).catch(() => {
+  }).catch((error) => {
+    if (error.name === "TimeoutError")
+      throw new Error("Request timed out. Reload to check whether the change was saved.");
     throw new Error(
       "Connection lost. Check your network and reload before retrying.",
     );
