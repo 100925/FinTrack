@@ -714,7 +714,7 @@ export default function Home() {
                         "Amount",
                         "Actions",
                       ].map((x) => (
-                        <th key={x}>{x}</th>
+                        <th scope="col" key={x}>{x}</th>
                       ))}
                     </tr>
                   </thead>
