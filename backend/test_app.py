@@ -412,6 +412,13 @@ class FinanceTests(unittest.TestCase):
         self.post("/budgets?month=" + other, dict(category="Food", amount=45))
         self.assertEqual(self.dash()["budgets"], [])
 
+    def test_budget_removal_retains_expenses(self):
+        self.entry()
+        key = self.post("/budgets", dict(category="Food", amount=500))["id"]
+        self.client.delete(f"/api/budgets/{key}", headers=HEADERS)
+        self.assertEqual(self.dash()["budgets"], [])
+        self.assertEqual(self.dash()["expense"], 12500)
+
     def test_required_header(self):
         key = self.entry()
         self.assertEqual(self.client.delete(f"/api/entries/{key}").status_code,403)
