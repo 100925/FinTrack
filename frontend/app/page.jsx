@@ -905,6 +905,7 @@ export default function Home() {
         {tab === "Reports" && (
           <>
             <Card title="Daily spending">
+              <p className="sub">Average per spending day · {money(data.expense / Math.max(1, new Set(data.entries.filter(x => x.kind === "expense").map(x => x.day)).size))}</p>
               <p className="sub">Days with expenses · {new Set(data.entries.filter(x => x.kind === "expense").map(x => x.day)).size}</p>
               {Object.entries(
                 data.entries.reduce((days, x) => {
