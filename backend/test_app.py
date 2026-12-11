@@ -474,6 +474,11 @@ class FinanceTests(unittest.TestCase):
         r = self.client.get("/api/report/csv")
         self.assertEqual(r.data.decode("utf-8-sig").splitlines(), ["Date,Type,Category,Description,Amount (INR)"])
 
+    def test_export_filename_includes_month(self):
+        for fmt in ("pdf", "csv"):
+            r = self.client.get("/api/report/" + fmt)
+            self.assertIn(f"FinTrack-{self.month}.{fmt}", r.headers["Content-Disposition"])
+
     def test_required_header(self):
         key = self.entry()
         self.assertEqual(self.client.delete(f"/api/entries/{key}").status_code,403)
