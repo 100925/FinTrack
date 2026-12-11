@@ -376,6 +376,7 @@ export default function Home() {
                         {money(b.spent)} of {money(b.amount)}
                       </p>
                       <progress
+                        aria-label={`${b.category} budget usage`}
                         value={Math.min(b.spent, b.amount)}
                         max={b.amount}
                       />
