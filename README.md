@@ -83,3 +83,6 @@ npm.cmd run build
 - **Missing secret** — generate SECRET_KEY using the setup command and restart Flask.
 - **PowerShell blocks npm.ps1** — the commands above use npm.cmd and call the venv's Python executable directly.
 - **Photo extraction fails** — verify tesseract --version in a new terminal or set TESSERACT_CMD to the executable path and restart Flask.
+
+## Transaction history filters
+Search descriptions or categories, filter by transaction type and category, sort by date or amount, or clear all filters. The result count reflects the displayed rows; reports still export the full selected month.
