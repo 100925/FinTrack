@@ -492,6 +492,11 @@ class FinanceTests(unittest.TestCase):
         pdf = PdfReader(io.BytesIO(self.client.get("/api/report/pdf").data))
         self.assertIn("Page 2", pdf.pages[1].extract_text())
 
+    def test_blank_gemini_configuration(self):
+        with patch.dict(os.environ, GEMINI_API_KEY="  "):
+            self.assertFalse(self.dash()["ai_enabled"])
+            self.assertEqual(self.client.post("/api/insights", headers=HEADERS).status_code, 503)
+
     def test_required_header(self):
         key = self.entry()
         self.assertEqual(self.client.delete(f"/api/entries/{key}").status_code,403)
