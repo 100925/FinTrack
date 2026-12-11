@@ -503,6 +503,11 @@ class FinanceTests(unittest.TestCase):
         with patch.dict(os.environ, GEMINI_API_KEY="test"), patch("app.http.urlopen", return_value=response):
             self.assertEqual(self.post("/insights", {})["text"], "OK")
 
+    def test_empty_month_skips_ai_provider(self):
+        with patch.dict(os.environ, GEMINI_API_KEY="test"), patch("app.http.urlopen") as send:
+            self.assertEqual(self.client.post("/api/insights", headers=HEADERS).status_code, 400)
+            send.assert_not_called()
+
     def test_required_header(self):
         key = self.entry()
         self.assertEqual(self.client.delete(f"/api/entries/{key}").status_code,403)
