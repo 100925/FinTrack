@@ -33,7 +33,7 @@ def receipt_total(text):
     preferred = []
     for line in text.splitlines():
         if re.search(
-            r"\b(grand total|amount paid|total due|total|net payable|amount payable|net amount|bill amount)\b", line, re.I
+            r"\b(grand total|amount paid|total due|total|net payable|amount payable|net amount|balance due|bill amount)\b", line, re.I
         ) and not re.search(r"sub[ -]?total|total (tax|items|qty|savings|gst|discount|quantity)", line, re.I):
             values = re.findall(r"(?<!\w)\d[\d,]*(?:\.\d{1,2})?(?![\w.])", line)
             if values:
