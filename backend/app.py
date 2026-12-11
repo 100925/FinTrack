@@ -418,7 +418,7 @@ def insights():
         result = "\n".join(p["text"] for p in parts if p.get("text"))
         if not result:
             raise ValueError
-    except (URLError, TimeoutError, KeyError, ValueError, IndexError):
+    except (URLError, TimeoutError, KeyError, ValueError, IndexError, TypeError, AttributeError):
         abort(
             503,
             "Gemini is unavailable. Check the model, key and quota, then try again.",
