@@ -18,6 +18,9 @@ HEADERS = {"X-FinTrack": "1"}
 
 class DomainRegressionTests(unittest.TestCase):
 
+    def test_receipt_last_generic_total(self):
+        self.assertEqual(receipt_total("Total 50.00\nTotal 55.00"), "55.00")
+
     def test_receipt_amount_paid_case_insensitive(self):
         self.assertEqual(receipt_total("aMoUnT pAiD 1,234.50"), "1234.50")
 
