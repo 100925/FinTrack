@@ -138,6 +138,13 @@ class DomainRegressionTests(unittest.TestCase):
 
 class ApiRegressionTests(unittest.TestCase):
 
+    def test_budget_update_does_not_duplicate_record(self):
+        for amount in (100, 200):
+            self.assertEqual(self.post("budgets?month=" + self.month, dict(category="Food", amount=amount)).status_code, 200)
+        rows = self.dash()["budgets"]
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["amount"], 20000)
+
     def test_recurring_rules_sorted_by_due_date(self):
         for offset in (20, 10):
             due = (date.today() + timedelta(days=offset)).isoformat()
