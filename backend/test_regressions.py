@@ -18,6 +18,11 @@ HEADERS = {"X-FinTrack": "1"}
 
 class DomainRegressionTests(unittest.TestCase):
 
+    def test_reject_ambiguous_digit_separators(self):
+        for value in ("1__0", "_5", "2_.50", "10_"):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                cents(value)
+
     def test_summary_negative_balance(self):
         rows = [SimpleNamespace(kind="expense", amount=99, category="Food")]
         self.assertEqual(summary(rows)["balance"], -99)
@@ -273,6 +278,7 @@ class ApiRegressionTests(unittest.TestCase):
 
     def test_register_requires_object_payload(self):
         self.assertEqual(self.post("register", []).status_code, 400)
+
     def setUp(self):
         self.assertEqual(str(db.kw["bind"].url), "sqlite://")
         self.assertFalse(inspect(db.kw["bind"]).get_table_names())

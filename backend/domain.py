@@ -6,7 +6,11 @@ import re
 
 def cents(value):
     try:
-        number = Decimal(str(value))
+        raw = str(value).strip()
+        # Decimal silently drops underscores, even in malformed input like "1__0".
+        if "_" in raw:
+            raise ValueError
+        number = Decimal(raw)
         if (
             not number.is_finite()
             or not 0 < number <= 999999999
