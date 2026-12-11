@@ -18,6 +18,9 @@ HEADERS = {"X-FinTrack": "1"}
 
 class DomainRegressionTests(unittest.TestCase):
 
+    def test_format_large_integer_exactly(self):
+        self.assertEqual(format_paise(9007199254740993), "90071992547409.93")
+
     def test_format_negative_subrupee_balance(self):
         self.assertEqual(format_paise(-5), "-0.05")
 
