@@ -138,6 +138,12 @@ class DomainRegressionTests(unittest.TestCase):
 
 class ApiRegressionTests(unittest.TestCase):
 
+    def test_unsupported_report_does_not_post_due_rules(self):
+        self.assertEqual(self.post("rules", dict(label="Rent", category="Housing", amount=100, due=self.day)).status_code, 200)
+        self.assertEqual(self.client.get("/api/report/xml").status_code, 404)
+        with db() as s:
+            self.assertIsNone(s.scalar(select(Entry)))
+
     def test_stale_account_session_rejected(self):
         with self.client.session_transaction() as s:
             s["uid"] = 999999
