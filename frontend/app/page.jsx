@@ -910,6 +910,7 @@ export default function Home() {
         {tab === "Reports" && (
           <>
             <Card title="Budget review">
+              <p className="sub">Unbudgeted spending · {money(data.expense - data.budgets.reduce((n, b) => n + b.spent, 0))}</p>
               <p className="sub">Unused limits · {money(data.budgets.reduce((n, b) => n + Math.max(b.amount - b.spent, 0), 0))}</p>
               <p>Over budget · {money(data.budgets.reduce((n, b) => n + Math.max(b.spent - b.amount, 0), 0))}</p>
             </Card>
