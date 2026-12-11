@@ -414,7 +414,7 @@ def report(fmt):
             40,
             766,
             "   ".join(
-                f"{k.title()}: INR {totals[k] / 100:,.2f}"
+                f"{k.title()}: INR {decimal_amount(totals[k], True)}"
                 for k in ("income", "expense", "balance")
             ),
         )
@@ -430,7 +430,7 @@ def report(fmt):
             pdf.drawString(
                 40, y, f"{e.day}   {e.kind}   {e.category[:18]}   {e.label[:32]}"
             )
-            pdf.drawRightString(550, y, f"{e.amount / 100:,.2f}")
+            pdf.drawRightString(550, y, decimal_amount(e.amount, True))
             y -= 16
         pdf.save()
         mime = "application/pdf"
