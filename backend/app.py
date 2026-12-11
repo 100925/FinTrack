@@ -380,6 +380,8 @@ def remove(collection, item_id):
 
 @app.get("/api/report/<fmt>")
 def report(fmt):
+    if fmt not in ("csv", "pdf"):
+        abort(404)
     month, entries = monthly()
     buffer = io.BytesIO()
     if fmt == "csv":
@@ -428,8 +430,6 @@ def report(fmt):
             y -= 16
         pdf.save()
         mime = "application/pdf"
-    else:
-        abort(404)
     buffer.seek(0)
     return send_file(
         buffer,

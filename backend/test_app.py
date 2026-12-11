@@ -305,6 +305,9 @@ class FinanceTests(unittest.TestCase):
             result = self.client.get("/api/dashboard?month="+day[:7]).json
             self.assertEqual([x["day"] for x in result["entries"]],[day])
 
+    def test_unsupported_export(self):
+        self.assertEqual(self.client.get("/api/report/xml?month=bad").status_code, 404)
+
     def test_required_header(self):
         key = self.entry()
         self.assertEqual(self.client.delete(f"/api/entries/{key}").status_code,403)
