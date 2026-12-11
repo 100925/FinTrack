@@ -453,6 +453,11 @@ class FinanceTests(unittest.TestCase):
         self.assertEqual(self.dash()["entries"], [])
         self.assertEqual(len(self.dash()["rules"]), 1)
 
+    def test_rule_cutoff_date(self):
+        body = dict(label="Rent", category="Home", amount=100, due="1999-12-31")
+        self.assertEqual(self.client.post("/api/rules", json=body, headers=HEADERS).status_code, 400)
+        self.assertEqual(self.dash()["rules"], [])
+
     def test_required_header(self):
         key = self.entry()
         self.assertEqual(self.client.delete(f"/api/entries/{key}").status_code,403)
