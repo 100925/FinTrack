@@ -441,7 +441,7 @@ def report(fmt):
 
 @app.post("/api/insights")
 def insights():
-    if not os.getenv("GEMINI_API_KEY"):
+    if not os.getenv("GEMINI_API_KEY", "").strip():
         abort(503, "Add GEMINI_API_KEY to the backend environment to enable insights.")
     if time.time() - session.get("last_ai", 0) < 30:
         abort(429, "Wait 30 seconds before refreshing insights.")
