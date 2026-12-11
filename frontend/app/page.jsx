@@ -196,7 +196,7 @@ export default function Home() {
     .filter((x) => !kind || x.kind === kind)
     .filter((x) =>
       [x.label, x.category].some((v) =>
-        v.toLowerCase().includes(search.trim().toLowerCase()),
+        v.normalize().toLowerCase().includes(search.trim().normalize().toLowerCase()),
       ),
     );
   function moveMonth(delta) {
