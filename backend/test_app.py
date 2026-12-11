@@ -385,6 +385,12 @@ class FinanceTests(unittest.TestCase):
         self.client.delete(path, headers=HEADERS)
         self.assertEqual(self.client.delete(path, headers=HEADERS).status_code, 404)
 
+    def test_unsupported_collection_preserves_entries(self):
+        key = self.entry()
+        r = self.client.delete(f"/api/users/{key}", headers=HEADERS)
+        self.assertEqual(r.status_code, 404)
+        self.assertEqual(len(self.dash()["entries"]), 1)
+
     def test_required_header(self):
         key = self.entry()
         self.assertEqual(self.client.delete(f"/api/entries/{key}").status_code,403)
