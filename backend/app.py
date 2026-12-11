@@ -484,6 +484,8 @@ def receipt():
     if not upload:
         abort(400, "Select a PDF, JPEG or PNG receipt.")
     data = upload.read()
+    if not data:
+        abort(400, "The receipt file is empty.")
     if data.startswith(b"%PDF"):
         try:
             reader = PdfReader(io.BytesIO(data))

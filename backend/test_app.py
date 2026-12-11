@@ -308,6 +308,10 @@ class FinanceTests(unittest.TestCase):
     def test_unsupported_export(self):
         self.assertEqual(self.client.get("/api/report/xml?month=bad").status_code, 404)
 
+    def test_empty_upload(self):
+        r = self.client.post("/api/receipt", data={"file": (io.BytesIO(), "empty.png")}, headers=HEADERS)
+        self.assertEqual(r.status_code, 400)
+
     def test_required_header(self):
         key = self.entry()
         self.assertEqual(self.client.delete(f"/api/entries/{key}").status_code,403)
