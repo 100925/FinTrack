@@ -138,6 +138,12 @@ class DomainRegressionTests(unittest.TestCase):
 
 class ApiRegressionTests(unittest.TestCase):
 
+    def test_gemini_nontext_parts_ignored(self):
+        self.assertEqual(self.entry().status_code, 200)
+        raw = b'{"candidates":[{"content":{"parts":[{"text":12},{"text":" valid insight "}]}}]}'
+        with patch.dict(os.environ, GEMINI_API_KEY="test-only"), patch("app.http.urlopen", return_value=io.BytesIO(raw)):
+            self.assertEqual(self.post("insights", {}).json["text"], "valid insight")
+
     def test_gemini_null_response_handled(self):
         self.assertEqual(self.entry().status_code, 200)
         with patch.dict(os.environ, GEMINI_API_KEY="test-only"), patch("app.http.urlopen", return_value=io.BytesIO(b"null")):
