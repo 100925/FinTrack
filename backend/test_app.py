@@ -391,6 +391,16 @@ class FinanceTests(unittest.TestCase):
         self.assertEqual(r.status_code, 404)
         self.assertEqual(len(self.dash()["entries"]), 1)
 
+    def test_same_day_order(self):
+        keys = [self.entry(1), self.entry(2)]
+        self.assertEqual([x["id"] for x in self.dash()["entries"]], keys[::-1])
+
+    def test_income_does_not_reduce_category_spend(self):
+        self.entry(2)
+        self.post("/entries", dict(kind="income", category="Food", day=self.day, amount=8, label="Refund"))
+        self.assertEqual(self.dash()["categories"], {"Food": 200})
+        self.assertEqual(self.dash()["balance"], 600)
+
     def test_required_header(self):
         key = self.entry()
         self.assertEqual(self.client.delete(f"/api/entries/{key}").status_code,403)
