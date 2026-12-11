@@ -607,6 +607,7 @@ export default function Home() {
                   <strong>{x.label}</strong> · {money(x.saved)} /{" "}
                   {money(x.amount)}
                   <progress
+                    aria-label={`${x.label} savings progress`}
                     value={Math.min(x.saved, x.amount)}
                     max={x.amount}
                   />
