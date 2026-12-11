@@ -18,6 +18,10 @@ HEADERS = {"X-FinTrack": "1"}
 
 class DomainRegressionTests(unittest.TestCase):
 
+    def test_fractional_paise_rejected(self):
+        with self.assertRaises(ValueError):
+            cents("0.009")
+
     def test_thousands_separator_not_accepted_as_input(self):
         with self.assertRaises(ValueError):
             cents("1,000.00")
