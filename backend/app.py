@@ -104,6 +104,8 @@ def owned(model):
 
 def period():
     month = request.args.get("month", date.today().strftime("%Y-%m"))
+    if not re.fullmatch(r"[0-9]{4}-(0[1-9]|1[0-2])", month) or month == "9999-12":
+        abort(400, "Use a valid reporting month in YYYY-MM format.")
     start = date.fromisoformat(month + "-01")
     return month, start, next_month(start, 1)
 
