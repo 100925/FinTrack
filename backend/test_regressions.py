@@ -138,6 +138,10 @@ class DomainRegressionTests(unittest.TestCase):
 
 class ApiRegressionTests(unittest.TestCase):
 
+    def test_private_dashboard_no_store(self):
+        r = self.client.get("/api/dashboard")
+        self.assertEqual(r.headers["Cache-Control"], "no-store")
+
     def test_entry_category_length_limit(self):
         self.assertEqual(self.entry(category="a" * 51).status_code, 400)
 
