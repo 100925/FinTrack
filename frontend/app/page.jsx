@@ -780,7 +780,8 @@ export default function Home() {
               {data.budgets.map((b) => (
                 <div className="item row" key={b.id}>
                   {b.category} · {money(b.spent)} / {money(b.amount)} ·{" "}
-                  {b.alert}
+                  {b.alert} · {money(Math.abs(b.amount - b.spent))}
+                  {b.spent > b.amount ? " over" : " left"}
                   <button
                     className="quiet"
                     title={"Remove budget " + b.category}
