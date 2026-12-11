@@ -138,6 +138,15 @@ class DomainRegressionTests(unittest.TestCase):
 
 class ApiRegressionTests(unittest.TestCase):
 
+    def test_ocr_failure_exit_code_rejected(self):
+        from PIL import Image
+        image = io.BytesIO()
+        Image.new("RGB", (10, 10)).save(image, format="PNG")
+        image.seek(0)
+        with patch("app.subprocess.run", return_value=SimpleNamespace(returncode=1, stdout=b"Total 5.00")):
+            r = self.client.post("/api/receipt", data={"file": (image, "test.png")}, headers=HEADERS)
+        self.assertEqual(r.status_code, 422)
+
     def test_invalid_receipt_image_rejected(self):
         r = self.client.post("/api/receipt", data={"file": (io.BytesIO(b"not an image"), "bad.png")}, headers=HEADERS)
         self.assertEqual(r.status_code, 422)
