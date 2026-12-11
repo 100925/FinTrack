@@ -886,6 +886,7 @@ export default function Home() {
                 {money(data.rules.reduce((sum, x) => sum + x.amount, 0))} per
                 month
               </p>
+              {!data.rules.length && <p className="sub">No active recurring payments.</p>}
               {data.rules.map((x) => (
                 <div key={x.id} className="item row">
                   {x.label} · {x.category} · {money(x.amount)} · Next {x.due}
