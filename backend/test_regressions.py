@@ -138,6 +138,10 @@ class DomainRegressionTests(unittest.TestCase):
 
 class ApiRegressionTests(unittest.TestCase):
 
+    def test_csv_export_escapes_formula_description(self):
+        self.assertEqual(self.entry(label="=1+1").status_code, 200)
+        self.assertIn(b"'=1+1", self.client.get("/api/report/csv?month=" + self.month).data)
+
     def test_unsupported_report_does_not_post_due_rules(self):
         self.assertEqual(self.post("rules", dict(label="Rent", category="Housing", amount=100, due=self.day)).status_code, 200)
         self.assertEqual(self.client.get("/api/report/xml").status_code, 404)
