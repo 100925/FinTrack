@@ -405,6 +405,7 @@ def report(fmt):
         mime = "text/csv"
     elif fmt == "pdf":
         pdf = canvas.Canvas(buffer)
+        pdf.setTitle(f"FinTrack monthly report {month}")
         totals = summary(entries)
         pdf.setFont("Helvetica-Bold", 18)
         pdf.drawString(40, 790, f"FinTrack | Monthly report | {month}")
