@@ -905,6 +905,7 @@ export default function Home() {
         {tab === "Reports" && (
           <>
             <Card title="Cash flow">
+              <p className="sub">Expense transactions · {data.entries.filter(x => x.kind === "expense").length}</p>
               <p>Net as a share of income · {data.income ? (100 * data.balance / data.income).toFixed(1) + "%" : "No income recorded"}</p>
             </Card>
             <Card title="Daily spending">
