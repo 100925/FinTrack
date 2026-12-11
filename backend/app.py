@@ -419,6 +419,8 @@ def report(fmt):
             ),
         )
         y = 735
+        if not entries:
+            pdf.drawString(40, y, "No transactions recorded for this month.")
         for e in entries:
             if y < 50:
                 pdf.showPage()
