@@ -18,6 +18,9 @@ HEADERS = {"X-FinTrack": "1"}
 
 class DomainRegressionTests(unittest.TestCase):
 
+    def test_nonleap_february_clamps_anchor(self):
+        self.assertEqual(next_month(date(2025, 1, 31), 31), date(2025, 2, 28))
+
     def test_fractional_paise_rejected(self):
         with self.assertRaises(ValueError):
             cents("0.009")
