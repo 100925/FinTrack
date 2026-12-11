@@ -20,7 +20,7 @@ from sqlalchemy.orm import sessionmaker
 from werkzeug.exceptions import HTTPException
 from werkzeug.security import generate_password_hash, check_password_hash
 
-from domain import cents, next_month, receipt_total, summary
+from domain import cents, next_month, receipt_total, summary, parse_day
 from models import Base, Budget, Entry, Goal, Rule, User
 
 load_dotenv()
@@ -234,7 +234,7 @@ def save_entry(item_id=None):
     )
     if item is None:
         abort(404)
-    item.kind, item.day = kind, date.fromisoformat(field("day", 10))
+    item.kind, item.day = kind, parse_day(field("day", 10))
     item.label, item.category = field("label", 100), field("category", 50).title()
     item.amount = cents(request.json.get("amount"))
     g.db.add(item)
@@ -284,7 +284,7 @@ def deposit(item_id):
 
 @app.post("/api/rules")
 def rule():
-    due = date.fromisoformat(field("due", 10))
+    due = parse_day(field("due", 10))
     if due.year < 2000:
         abort(400, "Choose a first payment from 2000 onwards.")
     item = Rule(
