@@ -407,6 +407,11 @@ class FinanceTests(unittest.TestCase):
         rows = self.dash()["budgets"]
         self.assertEqual([b["amount"] for b in rows], [2000])
 
+    def test_budget_month_isolation(self):
+        other = "2002-03" if self.month != "2002-03" else "2002-04"
+        self.post("/budgets?month=" + other, dict(category="Food", amount=45))
+        self.assertEqual(self.dash()["budgets"], [])
+
     def test_required_header(self):
         key = self.entry()
         self.assertEqual(self.client.delete(f"/api/entries/{key}").status_code,403)
