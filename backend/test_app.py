@@ -458,6 +458,11 @@ class FinanceTests(unittest.TestCase):
         self.assertEqual(self.client.post("/api/rules", json=body, headers=HEADERS).status_code, 400)
         self.assertEqual(self.dash()["rules"], [])
 
+    def test_leap_year_anchor_recovery(self):
+        feb = next_month(date(2024, 1, 31), 31)
+        self.assertEqual(feb, date(2024, 2, 29))
+        self.assertEqual(next_month(feb, 31), date(2024, 3, 31))
+
     def test_required_header(self):
         key = self.entry()
         self.assertEqual(self.client.delete(f"/api/entries/{key}").status_code,403)
