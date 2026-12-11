@@ -849,6 +849,7 @@ export default function Home() {
                     <button
                       type="button"
                       className="quiet"
+                      title={"Remove goal " + x.label}
                       onClick={() => remove("goals/" + x.id, x.label)}
                     >
                       Remove goal
