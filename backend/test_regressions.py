@@ -138,6 +138,13 @@ class DomainRegressionTests(unittest.TestCase):
 
 class ApiRegressionTests(unittest.TestCase):
 
+    def test_stale_account_session_rejected(self):
+        with self.client.session_transaction() as s:
+            s["uid"] = 999999
+        self.assertEqual(self.client.get("/api/dashboard").status_code, 401)
+        with self.client.session_transaction() as s:
+            self.assertNotIn("uid", s)
+
     def test_api_errors_disable_mime_sniffing(self):
         r = self.client.get("/api/report/unknown")
         self.assertEqual(r.headers["X-Content-Type-Options"], "nosniff")
