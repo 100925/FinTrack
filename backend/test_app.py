@@ -339,6 +339,10 @@ class FinanceTests(unittest.TestCase):
         self.assertEqual(r.status_code, 401)
         self.assertEqual(self.client.get("/api/dashboard").status_code, 401)
 
+    def test_login_rejects_non_text_password(self):
+        r = self.client.post("/api/login", json=dict(self.credentials, password=["secret"]), headers=HEADERS)
+        self.assertEqual(r.status_code, 400)
+
     def test_required_header(self):
         key = self.entry()
         self.assertEqual(self.client.delete(f"/api/entries/{key}").status_code,403)
