@@ -448,6 +448,11 @@ class FinanceTests(unittest.TestCase):
         r = self.client.post(f"/api/goals/{key}/deposit", json=dict(amount=1), headers=HEADERS)
         self.assertEqual(r.status_code, 404)
 
+    def test_future_bill_is_not_charged(self):
+        self.post("/rules", dict(label="Rent", category="Home", amount=200, due="9998-01-01"))
+        self.assertEqual(self.dash()["entries"], [])
+        self.assertEqual(len(self.dash()["rules"]), 1)
+
     def test_required_header(self):
         key = self.entry()
         self.assertEqual(self.client.delete(f"/api/entries/{key}").status_code,403)
