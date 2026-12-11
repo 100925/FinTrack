@@ -886,6 +886,7 @@ export default function Home() {
                 {money(data.rules.reduce((sum, x) => sum + x.amount, 0))} per
                 month
               </p>
+              {!data.rules.length && <p className="sub">No active recurring payments.</p>}
               {data.rules.map((x) => (
                 <div key={x.id} className="item row">
                   {x.label} · {x.category} · {money(x.amount)} · Next {x.due}
@@ -904,6 +905,7 @@ export default function Home() {
         {tab === "Reports" && (
           <>
             <Card title="Daily spending">
+              <p className="sub">Days with expenses · {new Set(data.entries.filter(x => x.kind === "expense").map(x => x.day)).size}</p>
               {Object.entries(
                 data.entries.reduce((days, x) => {
                   if (x.kind === "expense")
