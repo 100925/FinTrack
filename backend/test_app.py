@@ -424,6 +424,12 @@ class FinanceTests(unittest.TestCase):
             self.post("/budgets", dict(category=name, amount=40))
         self.assertEqual([b["category"] for b in self.dash()["budgets"]], ["Books", "Food", "Travel"])
 
+    def test_full_savings_withdrawal(self):
+        key = self.post("/goals", dict(label="Trip", amount=500))["id"]
+        for action in ("deposit", "withdraw"):
+            self.post(f"/goals/{key}/{action}", dict(amount="14.53"))
+        self.assertEqual(self.dash()["goals"][0]["saved"], 0)
+
     def test_required_header(self):
         key = self.entry()
         self.assertEqual(self.client.delete(f"/api/entries/{key}").status_code,403)
