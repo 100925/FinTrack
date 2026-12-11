@@ -12,6 +12,7 @@ function Amount({ title = "Amount (₹)", ...props }) {
       title={title}
       name="amount"
       type="number"
+      inputMode="decimal"
       min=".01"
       step=".01"
       max="999999999"
