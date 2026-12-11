@@ -436,6 +436,12 @@ class FinanceTests(unittest.TestCase):
         self.assertEqual(self.dash()["entries"], [])
         self.assertEqual(self.dash()["balance"], 0)
 
+    def test_deposits_accumulate_exactly(self):
+        key = self.post("/goals", dict(label="Trip", amount=500))["id"]
+        for amount in ("0.10", "0.20"):
+            self.post(f"/goals/{key}/deposit", dict(amount=amount))
+        self.assertEqual(self.dash()["goals"][0]["saved"], 30)
+
     def test_required_header(self):
         key = self.entry()
         self.assertEqual(self.client.delete(f"/api/entries/{key}").status_code,403)
