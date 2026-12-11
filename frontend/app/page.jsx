@@ -186,7 +186,7 @@ export default function Home() {
         : order === "low"
           ? a.amount - b.amount
           : order === "old"
-            ? a.day.localeCompare(b.day)
+            ? a.day.localeCompare(b.day) || a.id - b.id
             : 0,
     )
     .filter((x) => !end || x.day <= end)
