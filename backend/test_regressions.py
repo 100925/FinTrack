@@ -18,6 +18,9 @@ HEADERS = {"X-FinTrack": "1"}
 
 class DomainRegressionTests(unittest.TestCase):
 
+    def test_summary_empty_ledger(self):
+        self.assertEqual(summary([]), dict(income=0, expense=0, balance=0, categories={}))
+
     def test_receipt_without_total_returns_empty(self):
         self.assertEqual(receipt_total("Apple 25.00"), "")
 
