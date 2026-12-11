@@ -290,3 +290,5 @@ button:enabled:active {
 }
 
 td:nth-child(2), td:nth-child(3) { overflow-wrap: anywhere; max-width: 24rem; }
+
+th:nth-child(5), td:nth-child(5) { text-align: right; }
