@@ -185,3 +185,106 @@ progress {
   color: #50655a;
   font-size: 14px;
 }
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+  gap: 12px;
+  align-items: end;
+}
+
+@media print {
+  header,
+  nav,
+  .no-print,
+  button,
+  main > .row label {
+    display: none;
+  }
+  .card {
+    border: none;
+    padding: 0;
+  }
+  .item {
+    break-inside: avoid;
+  }
+}
+
+header,
+.card,
+.stat,
+.msg,
+td {
+  overflow-wrap: anywhere;
+}
+.row > *,
+label,
+fieldset {
+  min-width: 0;
+  max-width: 100%;
+}
+input,
+select {
+  max-width: 100%;
+}
+
+@media (max-width: 540px) {
+  nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  nav button {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 600px) {
+  form > label,
+  form > button {
+    width: 100%;
+  }
+  form input,
+  form select {
+    font-size: 16px;
+  }
+  .card {
+    padding: 16px;
+  }
+}
+
+table {
+  min-width: 690px;
+}
+td:nth-child(5),
+td:first-child {
+  white-space: nowrap;
+}
+td:nth-child(5) {
+  font-variant-numeric: tabular-nums;
+}
+td:last-child {
+  width: 180px;
+}
+
+select:focus-visible,
+summary:focus-visible,
+.scroll:focus-visible {
+  outline: 3px solid #22694d;
+  outline-offset: 3px;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+button:enabled:hover {
+  filter: brightness(0.92);
+}
+button:disabled,
+fieldset:disabled button {
+  cursor: wait;
+}
+button:enabled:active {
+  transform: translateY(1px);
+}
