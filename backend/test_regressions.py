@@ -138,6 +138,11 @@ class DomainRegressionTests(unittest.TestCase):
 
 class ApiRegressionTests(unittest.TestCase):
 
+    def test_goal_creation_order(self):
+        for label in ("Travel", "Books"):
+            self.assertEqual(self.post("goals", dict(label=label, amount=100)).status_code, 200)
+        self.assertEqual([g["label"] for g in self.dash()["goals"]], ["Travel", "Books"])
+
     def test_budgets_alphabetical_order(self):
         for category in ("Transport", "Food"):
             self.assertEqual(self.post("budgets?month=" + self.month, dict(category=category, amount=100)).status_code, 200)
