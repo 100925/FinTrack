@@ -19,7 +19,7 @@ from sqlalchemy.orm import sessionmaker
 from werkzeug.exceptions import HTTPException
 from werkzeug.security import generate_password_hash, check_password_hash
 
-from domain import cents, next_month, receipt_total, summary
+from domain import decimal_amount, cents, next_month, receipt_total, summary
 from models import Base, Budget, Entry, Goal, Rule, User
 
 load_dotenv()
@@ -398,7 +398,7 @@ def report(fmt):
                     e.kind,
                     safe(e.category),
                     safe(e.label),
-                    f"{e.amount / 100:.2f}",
+                    decimal_amount(e.amount),
                 ]
             )
         buffer.write(output.getvalue().encode("utf-8-sig"))
