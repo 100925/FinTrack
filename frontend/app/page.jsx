@@ -516,6 +516,9 @@ export default function Home() {
                   )}
                 </select>
               </label>
+              <button type="button" className="quiet" onClick={() => { setSearch(""); setKindFilter(""); setFilter(""); }}>
+                Clear filters
+              </button>
               <p role="status" className="sub">Showing {visibleEntries.length} of {data.entries.length} transactions.</p>
               <div className="scroll">
                 <table>
