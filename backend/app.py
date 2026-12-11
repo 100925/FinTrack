@@ -20,7 +20,7 @@ from sqlalchemy.orm import sessionmaker
 from werkzeug.exceptions import HTTPException
 from werkzeug.security import generate_password_hash, check_password_hash
 
-from domain import cents, next_month, receipt_total, summary, parse_day, csv_cell
+from domain import cents, next_month, receipt_total, summary, parse_day, csv_cell, format_paise
 from models import Base, Budget, Entry, Goal, Rule, User
 
 load_dotenv()
@@ -344,7 +344,7 @@ def report(fmt):
                     e.kind,
                     csv_cell(e.category),
                     csv_cell(e.label),
-                    f"{e.amount / 100:.2f}",
+                    format_paise(e.amount),
                 ]
             )
         buffer.write(output.getvalue().encode("utf-8-sig"))
@@ -359,7 +359,7 @@ def report(fmt):
             40,
             766,
             "   ".join(
-                f"{k.title()}: INR {totals[k] / 100:,.2f}"
+                f"{k.title()}: INR {format_paise(totals[k], grouped=True)}"
                 for k in ("income", "expense", "balance")
             ),
         )
@@ -372,7 +372,7 @@ def report(fmt):
             pdf.drawString(
                 40, y, f"{e.day}   {e.kind}   {e.category[:18]}   {e.label[:32]}"
             )
-            pdf.drawRightString(550, y, f"{e.amount / 100:,.2f}")
+            pdf.drawRightString(550, y, f"{format_paise(e.amount, grouped=True)}")
             y -= 16
         pdf.save()
         mime = "application/pdf"

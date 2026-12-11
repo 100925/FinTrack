@@ -60,3 +60,10 @@ def parse_day(value):
 def csv_cell(value):
     """Neutralize spreadsheet formulas and leading control characters."""
     return "'" + value if value.startswith(("\t", "\r", "\n")) or value.lstrip().startswith(("=", "+", "-", "@")) else value
+
+
+def format_paise(value, grouped=False):
+    """Format integer paise without converting to floating point."""
+    whole, fraction = divmod(abs(value), 100)
+    integer = format(whole, ",d") if grouped else str(whole)
+    return f"{'-' if value < 0 else ''}{integer}.{fraction:02d}"
