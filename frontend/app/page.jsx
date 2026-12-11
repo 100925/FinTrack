@@ -183,6 +183,9 @@ export default function Home() {
     setData(null);
     setError("");
     setFilter("");
+    setSearch("");
+    setKindFilter("");
+    setSortOrder("newest");
     setInsight("");
     setReceipt(null);
     setEdit(null);
@@ -287,6 +290,7 @@ export default function Home() {
                 setSearch("");
                 setKindFilter("");
                 setFilter("");
+                setSortOrder("newest");
                 setGuest(true);
               })
             }
