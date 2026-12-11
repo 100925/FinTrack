@@ -380,6 +380,11 @@ class FinanceTests(unittest.TestCase):
         self.assertEqual(self.dash()["categories"], {})
         self.assertEqual(self.dash()["balance"], 0)
 
+    def test_repeat_delete_returns_missing(self):
+        path = "/api/entries/" + str(self.entry())
+        self.client.delete(path, headers=HEADERS)
+        self.assertEqual(self.client.delete(path, headers=HEADERS).status_code, 404)
+
     def test_required_header(self):
         key = self.entry()
         self.assertEqual(self.client.delete(f"/api/entries/{key}").status_code,403)
