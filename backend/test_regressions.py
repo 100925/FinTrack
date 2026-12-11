@@ -138,6 +138,10 @@ class DomainRegressionTests(unittest.TestCase):
 
 class ApiRegressionTests(unittest.TestCase):
 
+    def test_empty_receipt_file_rejected(self):
+        r = self.client.post("/api/receipt", data={"file": (io.BytesIO(b""), "empty.pdf")}, headers=HEADERS)
+        self.assertEqual(r.status_code, 400)
+
     def test_csv_export_preserves_paise(self):
         self.assertEqual(self.entry(amount="999999999").status_code, 200)
         self.assertIn(b"999999999.00", self.client.get("/api/report/csv?month=" + self.month).data)
