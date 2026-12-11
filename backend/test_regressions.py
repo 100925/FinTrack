@@ -18,6 +18,9 @@ HEADERS = {"X-FinTrack": "1"}
 
 class DomainRegressionTests(unittest.TestCase):
 
+    def test_csv_formula_prefix_neutralized(self):
+        self.assertEqual(csv_cell("=1+1"), "'=1+1")
+
     def test_format_grouped_negative_balance(self):
         self.assertEqual(format_paise(-123456789, grouped=True), "-1,234,567.89")
 
