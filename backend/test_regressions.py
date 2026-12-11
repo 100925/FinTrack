@@ -18,6 +18,10 @@ HEADERS = {"X-FinTrack": "1"}
 
 class DomainRegressionTests(unittest.TestCase):
 
+    def test_negative_zero_rejected(self):
+        with self.assertRaises(ValueError):
+            cents("-0.00")
+
     def test_boolean_is_not_money(self):
         with self.assertRaises(ValueError):
             cents(True)
