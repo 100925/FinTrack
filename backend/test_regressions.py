@@ -18,6 +18,10 @@ HEADERS = {"X-FinTrack": "1"}
 
 class DomainRegressionTests(unittest.TestCase):
 
+    def test_summary_groups_same_category(self):
+        rows = [SimpleNamespace(kind="expense", amount=3, category="Food"), SimpleNamespace(kind="expense", amount=7, category="Food")]
+        self.assertEqual(summary(rows)["categories"], {"Food": 10})
+
     def test_summary_empty_ledger(self):
         self.assertEqual(summary([]), dict(income=0, expense=0, balance=0, categories={}))
 
