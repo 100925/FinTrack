@@ -391,6 +391,10 @@ class FinanceTests(unittest.TestCase):
         self.assertEqual(r.status_code, 404)
         self.assertEqual(len(self.dash()["entries"]), 1)
 
+    def test_same_day_order(self):
+        keys = [self.entry(1), self.entry(2)]
+        self.assertEqual([x["id"] for x in self.dash()["entries"]], keys[::-1])
+
     def test_required_header(self):
         key = self.entry()
         self.assertEqual(self.client.delete(f"/api/entries/{key}").status_code,403)
