@@ -18,6 +18,10 @@ HEADERS = {"X-FinTrack": "1"}
 
 class DomainRegressionTests(unittest.TestCase):
 
+    def test_parse_rejects_compact_date(self):
+        with self.assertRaises(ValueError):
+            parse_day("20250101")
+
     def test_parse_rejects_iso_week_date(self):
         with self.assertRaises(ValueError):
             parse_day("2025-W01-1")
