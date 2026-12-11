@@ -904,6 +904,9 @@ export default function Home() {
         )}
         {tab === "Reports" && (
           <>
+            <Card title="Cash flow">
+              <p>Net as a share of income · {data.income ? (100 * data.balance / data.income).toFixed(1) + "%" : "No income recorded"}</p>
+            </Card>
             <Card title="Daily spending">
               <p className="sub">Linked recurring expenses · {money(data.entries.reduce((n, x) => n + (x.kind === "expense" && x.occurrence ? x.amount : 0), 0))}</p>
               <p className="sub">Weekend expenses · {money(data.entries.reduce((n, x) => n + (x.kind === "expense" && [0, 6].includes(new Date(x.day).getUTCDay()) ? x.amount : 0), 0))}</p>
