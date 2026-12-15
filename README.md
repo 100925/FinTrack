@@ -43,7 +43,7 @@ npm.cmd run dev
 4. Create a monthly Transport expense starting today. Refresh Overview twice. The payment appears once. A rule on January 31 uses the final day of February and returns to March 31. Due payments are posted when the ledger, reports or insights are accessed.
 5. Under Transactions, upload a clear PNG/JPEG or a PDF with selectable text. Review the extracted text and suggested amount, fill in the remaining fields, and save. Use photos for scanned PDFs. Files are processed in memory, with a 4 MiB request limit. Only confirmed transaction details are stored.
 6. Under Reports, download the selected month as PDF or CSV. Overview has an interactive category chart with hover values and clickable legend entries.
-7. Optionally add GEMINI_API_KEY and a model enabled for that key in backend/.env, restart Flask, then choose Generate insights. Only monthly totals and category names are sent. A missing key or provider failure displays an actionable message. Other features work independently.
+7. Optionally add GEMINI_API_KEY and a model enabled for that key in backend/.env, restart Flask, then choose Generate insights. Only monthly totals and category names are sent. Without a key, choose Local summary. A provider failure displays a message. Other features work independently.
 
 ## Project map
 | Location | Contents |
@@ -84,5 +84,43 @@ npm.cmd run build
 - **PowerShell blocks npm.ps1** — the commands above use npm.cmd and call the venv's Python executable directly.
 - **Photo extraction fails** — verify tesseract --version in a new terminal or set TESSERACT_CMD to the executable path and restart Flask.
 
-## Transaction history filters
-Search descriptions or categories, filter by transaction type and category, sort by date or amount, or clear all filters. The result count reflects the displayed rows; reports still export the full selected month.
+## Regression checks
+Use a clean local demo database. The browser test creates a new disposable user on each run.
+With both servers running, install Playwright for Python and its Chromium browser.
+Run tests/browser_smoke.py from the repository root with Python. Set CHROME_PATH only when using a separate Chromium executable.
+The flow checks desktop and 375px layouts, login, editing, budgets, savings, recurring bills and downloads.
+The backend suite also exercises PNG extraction when English Tesseract is installed.
+Live Gemini and production deployment need separate verification.
+
+## Compare cash flow over time
+
+Open **Trends** and choose a 3, 6 or 12 month period ending in the report
+month. Select a bar for its monthly breakdown or jump to the corresponding
+transactions. The current month can be incomplete. Days and months use the
+dates entered in the ledger, independent of the browser time zone.
+
+- Net cash flow is income less expenses. The cumulative line in the monthly
+  table starts at zero and excludes any opening bank balance.
+- Savings rate uses the combined period totals. A dash means no income was
+  recorded. Savings goal deposits and withdrawals are tracked separately.
+- Recurring expenses are included once in the expense total. Opening the dashboard
+  posts due rules. Reading the trends API by itself makes no ledger changes.
+- Choose an earlier month for category comparisons. The budget state uses the
+  last month in the period. A category with no limit is reported separately
+  from a category exceeding its limit.
+- Daily activity combines transactions by date. The spending average counts
+  only dates with expenses. The weekday and weekend filters use the ledger date.
+
+The two CSV downloads cover the entire selected period. They contain amounts
+in rupees and omit individual transaction descriptions. Category names may
+still be sensitive. Keep downloaded files private.
+
+## Verify reporting changes
+
+From the backend directory run `python -m unittest` with the dependencies
+installed and an empty test database. From the frontend directory run
+`node --test tests/trends.test.mjs` and `npm run build`. The browser smoke
+test also checks the trend filters, a CSV download, and mobile navigation.
+
+Currency inputs accept plain positive decimal amounts with up to two digits
+after the decimal point. Use 100 instead of 1e2, and omit grouping separators.
