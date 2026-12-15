@@ -7,8 +7,9 @@ import re
 def cents(value):
     try:
         raw = str(value).strip()
-        # Decimal silently drops underscores, even in malformed input like "1__0".
-        if "_" in raw:
+        if len(raw) > 32 or not re.fullmatch(
+            r"(?:[0-9]+(?:[.][0-9]{0,2})?|[.][0-9]{1,2})", raw
+        ):
             raise ValueError
         number = Decimal(raw)
         if (
@@ -34,15 +35,32 @@ def receipt_total(text):
     preferred = []
     for line in text.splitlines():
         if re.search(
-            r"\b(grand total|amount paid|total due|total|net payable)\b", line, re.I
-        ) and not re.search(r"sub[ -]?total|total (tax|items|qty|savings)", line, re.I):
-            values = re.findall(r"(?<!\w)\d[\d,]*(?:\.\d{2})?(?!\w)", line)
+            r"\b(grand total|amount paid|total due|total|net payable|amount payable|net amount|balance due|amount due|bill amount)\b",
+            line,
+            re.I,
+        ) and not re.search(
+            r"sub[ -]?total|total (tax|items|qty|savings|gst|discount|points|rewards|units|pieces|quantity)",
+            line,
+            re.I,
+        ):
+            values = re.findall(r"(?<!\w)\d[\d,]*(?:\.\d{1,2})?(?![\w.])", line)
             if values:
-                amount = values[-1].replace(",", "")
-                candidates.append(amount)
-                if re.search(r"\b(grand total|amount paid|total due|net payable)\b", line, re.I):
-                    preferred.append(amount)
-    return preferred[-1] if preferred else candidates[-1] if candidates else ""
+                candidates.append(values[-1].replace(",", ""))
+                if re.search(
+                    r"\b(grand total|amount paid|total due|net payable|amount payable)\b",
+                    line,
+                    re.I,
+                ):
+                    preferred.append(candidates[-1])
+    if preferred:
+        return preferred[-1]
+    return candidates[-1] if candidates else ""
+
+
+def decimal_amount(paise, grouped=False):
+    whole, fraction = divmod(abs(paise), 100)
+    digits = format(whole, ",d" if grouped else "d")
+    return f"{'-' if paise < 0 else ''}{digits}.{fraction:02d}"
 
 
 def summary(entries):
@@ -60,18 +78,18 @@ def summary(entries):
 
 
 def parse_day(value):
-    if not isinstance(value, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
+    if not isinstance(value, str) or not re.fullmatch(
+        r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value
+    ):
         raise ValueError("Use a calendar date in YYYY-MM-DD format.")
     return date.fromisoformat(value)
 
 
 def csv_cell(value):
     """Neutralize spreadsheet formulas and leading control characters."""
-    return "'" + value if value.startswith(("\t", "\r", "\n")) or value.lstrip().startswith(("=", "+", "-", "@")) else value
-
-
-def format_paise(value, grouped=False):
-    """Format integer paise without converting to floating point."""
-    whole, fraction = divmod(abs(value), 100)
-    integer = format(whole, ",d") if grouped else str(whole)
-    return f"{'-' if value < 0 else ''}{integer}.{fraction:02d}"
+    return (
+        "'" + value
+        if value.startswith(("\t", "\r", "\n"))
+        or value.lstrip().startswith(("=", "+", "-", "@"))
+        else value
+    )
